@@ -173,7 +173,8 @@ export function registerDebugCommands(ws: Workspace) {
   // F5 with no launch.json, launch.json entries of type "dotnet", and the Run and Debug pickers.
   const provider: vscode.DebugConfigurationProvider = {
     async resolveDebugConfiguration(_folder, config) {
-      const empty = !config.type && !config.request;
+      // F5 with no launch.json arrives with no request: from nothing, or with only the chosen debugger type.
+      const empty = !config.request && !config.program;
       if (!empty && !(config.type === 'dotnet' && config.request === 'launch')) return config;
       try {
         await ws.initialize();
@@ -202,5 +203,7 @@ export function registerDebugCommands(ws: Workspace) {
     },
   };
   sub.push(vscode.debug.registerDebugConfigurationProvider('dotnet', provider));
+  // ".NET 5+ and .NET Core" is what the debugger picker offers first.
+  sub.push(vscode.debug.registerDebugConfigurationProvider('coreclr', { resolveDebugConfiguration: (f, c) => (c.request || c.program ? c : provider.resolveDebugConfiguration!(f, c)) }));
   sub.push(vscode.debug.registerDebugConfigurationProvider('dotnet', provider, vscode.DebugConfigurationProviderTriggerKind.Dynamic));
 }
