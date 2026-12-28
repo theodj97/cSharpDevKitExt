@@ -44,11 +44,16 @@ export class Workspace {
       const configured = setting && setting !== 'disable' && folder ? path.resolve(folder.uri.fsPath, setting) : undefined;
       let pick = [remembered, configured].find((f) => f && fs.existsSync(f));
       if (!pick && files.length) {
+        // Several solutions: open the most likely one right away and offer the others.
         const depth = files[0].split(path.sep).length;
         const top = files.filter((f) => f.split(path.sep).length === depth && !f.endsWith('.slnf'));
-        if (top.length === 1) pick = top[0];
-        else void vscode.window.showInformationMessage(vscode.l10n.t('This folder has {0} solutions. Which one do you want to work on?', files.length), vscode.l10n.t('Open Solution'))
-          .then((a) => a && vscode.commands.executeCommand('sharpbench.openSolution'));
+        const named = folder ? path.basename(folder.uri.fsPath).toLowerCase() : '';
+        const score = (f: string) => (path.parse(f).name.toLowerCase() === named ? 2 : 0) + (f.endsWith('.slnx') ? 1 : 0);
+        pick = [...(top.length ? top : files)].sort((x, y) => score(y) - score(x))[0];
+        if (files.length > 1) {
+          void vscode.window.showInformationMessage(vscode.l10n.t('Opened {0}. This folder has {1} solution files.', path.basename(pick), files.length), vscode.l10n.t('Switch Solution'))
+            .then((a) => a && vscode.commands.executeCommand('sharpbench.openSolution'));
+        }
       }
       await this.load(pick);
     })());

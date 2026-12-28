@@ -10,7 +10,7 @@ import { registerNuGetCommands } from './commands/nuget';
 import { registerMiscCommands } from './commands/misc';
 import { Tests } from './tests/controller';
 import { registerMsbuildLanguage } from './msbuildLang';
-import { run, trace } from './dotnet';
+import { log, run, trace } from './dotnet';
 
 export async function activate(context: vscode.ExtensionContext) {
   const ws = new Workspace(context);
@@ -30,6 +30,13 @@ export async function activate(context: vscode.ExtensionContext) {
 
   await ws.initialize();
   void tests.refresh();
+  void restoreIfNeeded(ws);
+  // The first time a folder has a solution, open the view instead of leaving it folded at the bottom.
+  if (ws.solution && !context.workspaceState.get('revealed')) {
+    await context.workspaceState.update('revealed', true);
+    const [top] = await tree.getChildren();
+    if (top) void view.reveal(top, { select: false, focus: false, expand: true }).then(undefined, (e) => trace(String(e)));
+  }
   if (ws.solution) void nuget.checkAll().catch((e) => trace(String(e)));
   const sdk = await run(['--version'], { quiet: true });
   if (sdk.code !== 0 && ws.solution && !vscode.workspace.getConfiguration('dotnet').get('suppressSdkInstallView', true)) {
@@ -40,6 +47,24 @@ export async function activate(context: vscode.ExtensionContext) {
       .then((a) => a && vscode.commands.executeCommand('sharpbench.checkHealth'));
   }
   return { workspace: ws, tree, tests };
+}
+
+/** A fresh clone has no restored packages; nothing works well until it does. */
+async function restoreIfNeeded(ws: Workspace) {
+  if (!ws.solution) return;
+  const pending = (await ws.projects()).filter((m) => m.needsRestore);
+  if (!pending.length) return;
+  await vscode.window.withProgress({ location: vscode.ProgressLocation.Window, title: vscode.l10n.t('Restoring NuGet packages…') }, async () => {
+    for (const target of ws.solution!.file && !ws.solution!.file.endsWith('.slnf') ? [ws.solution!.file] : pending.map((m) => m.file)) {
+      const r = await run(['restore', target], { cwd: path.dirname(target) });
+      if (r.code !== 0) {
+        trace(r.stdout + r.stderr);
+        void vscode.window.showErrorMessage(vscode.l10n.t('Restoring packages failed. Check your connection and NuGet sources.'), vscode.l10n.t('Show Output'))
+          .then((a) => a && log().show());
+      }
+    }
+  });
+  ws.refresh();
 }
 
 /** Keeps the tree in step with files on disk. */

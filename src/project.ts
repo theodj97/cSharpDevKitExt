@@ -18,8 +18,12 @@ export interface ProjectModel {
   packages: { name: string; version: string }[];
   projectRefs: string[];
   frameworks: string[];
+  /** NuGet packages have not been restored yet. */
+  needsRestore: boolean;
   error?: string;
 }
+
+const TEST_PACKAGES = /^(microsoft\.net\.test\.sdk|xunit(\.v3)?|nunit|mstest(\.testframework)?|tunit)$/i;
 
 const ITEMS = 'Compile,Content,None,EmbeddedResource,PackageReference,PackageVersion,ProjectReference,FrameworkReference';
 const PROPS = 'TargetFramework,TargetFrameworks,TargetPath,OutputType,UserSecretsId,IsTestProject,UsingMicrosoftNETSdkWeb,DebugType';
@@ -62,7 +66,7 @@ async function evaluate(file: string, config: string, tfm: string): Promise<Proj
   const model: ProjectModel = {
     file, dir, name: path.basename(file).replace(/\.\w+proj$/i, ''),
     targetFrameworks: [], targetPath: '', outputType: '', isTest: false, isWeb: false,
-    userSecretsId: '', debugType: '', files: [], packages: [], projectRefs: [], frameworks: [],
+    userSecretsId: '', debugType: '', files: [], packages: [], projectRefs: [], frameworks: [], needsRestore: false,
   };
   try {
     if (!fs.existsSync(file)) throw new Error('Project file not found');
@@ -95,8 +99,15 @@ async function evaluate(file: string, config: string, tfm: string): Promise<Proj
       .map((i: any) => ({ name: i.Identity, version: i.VersionOverride || i.Version || central.get(i.Identity.toLowerCase()) || '' }));
     model.projectRefs = (j.Items.ProjectReference ?? []).map((i: any) => path.resolve(dir, i.Identity.replace(/\\/g, '/')));
     model.frameworks = (j.Items.FrameworkReference ?? []).map((i: any) => i.Identity);
+    // IsTestProject comes from a NuGet package, so it is missing until the first restore.
+    model.isTest ||= model.packages.some((p) => TEST_PACKAGES.test(p.name)) || /^MSTest\.Sdk/i.test(sdkOf(file));
+    model.needsRestore = model.packages.length + model.projectRefs.length > 0 && !fs.existsSync(path.join(dir, 'obj', 'project.assets.json'));
   } catch (e) {
     model.error = (e as Error).message;
   }
   return model;
+}
+
+function sdkOf(file: string): string {
+  try { return /<Project[^>]*\bSdk="([^"]+)"/.exec(fs.readFileSync(file, 'utf8'))?.[1] ?? ''; } catch { return ''; }
 }

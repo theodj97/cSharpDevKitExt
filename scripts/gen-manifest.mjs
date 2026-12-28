@@ -172,11 +172,15 @@ pkg.contributes = {
     properties: Object.fromEntries(settings.map(([key, type, def, a, b, extra]) => [key, { type, ...(def === undefined ? {} : { default: def }), markdownDescription: nls(`cfg.${key}`, a, b), ...extra }])),
   },
   configurationDefaults: {
+    // Sharp Bench launches without launch.json, so the C# extension need not offer to create one.
+    'csharp.suppressBuildAssetsNotification': true,
+    // Use the Roslyn language server, as C# Dev Kit does; this C# extension starts OmniSharp by default.
+    'dotnet.server.useOmnisharp': false,
     'explorer.fileNesting.enabled': true,
     'explorer.fileNesting.expand': false,
     'explorer.fileNesting.patterns': { '*.csproj': '${capture}.csproj.user', '*.resx': '${capture}.Designer.cs, ${capture}.*.resx', '*.settings': '${capture}.Designer.cs' },
   },
-  views: { explorer: [{ id: `${P}.solutionExplorer`, name: nls('view.solution', 'Solution Explorer', 'Explorador de soluciones'), icon: 'media/solution.svg', contextualTitle: SHARP }] },
+  views: { explorer: [{ id: `${P}.solutionExplorer`, name: nls('view.solution', 'Solution Explorer', 'Explorador de soluciones'), icon: 'media/solution.svg', contextualTitle: SHARP, visibility: 'visible' }] },
   viewsWelcome: [
     { view: `${P}.solutionExplorer`, contents: nls('welcome.empty', 'No .NET solution or project here yet.\n[New Project](command:sharpbench.addNewProject)\n[Open Folder](command:vscode.openFolder)\n[Open Solution](command:sharpbench.openSolution)\n[Check Health](command:sharpbench.checkHealth)', 'Todavía no hay ninguna solución o proyecto .NET.\n[Nuevo proyecto](command:sharpbench.addNewProject)\n[Abrir carpeta](command:vscode.openFolder)\n[Abrir solución](command:sharpbench.openSolution)\n[Comprobar el estado](command:sharpbench.checkHealth)') },
     { view: 'testing', contents: nls('welcome.test', 'No C# tests found. Open a solution with a test project.\n[Open Solution](command:sharpbench.openSolution)', 'No se han encontrado pruebas de C#. Abre una solución con un proyecto de pruebas.\n[Abrir solución](command:sharpbench.openSolution)'), when: `${P}.dotnetDetected` },

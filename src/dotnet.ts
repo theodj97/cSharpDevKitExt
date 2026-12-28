@@ -1,15 +1,15 @@
 import * as vscode from 'vscode';
 import { spawn, ChildProcess } from 'node:child_process';
 
-let channel: vscode.OutputChannel;
-export function log(): vscode.OutputChannel {
-  return (channel ??= vscode.window.createOutputChannel('Sharp Bench'));
+let channel: vscode.LogOutputChannel;
+export function log(): vscode.LogOutputChannel {
+  return (channel ??= vscode.window.createOutputChannel('Sharp Bench', { log: true }));
 }
 export const logLines: string[] = [];
 export function trace(line: string) {
   logLines.push(`${new Date().toISOString()} ${line}`);
   if (logLines.length > 5000) logLines.shift();
-  log().appendLine(line);
+  log().info(line);
 }
 
 export function dotnetPath(forTests = false): string {

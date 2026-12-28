@@ -468,6 +468,8 @@
       }
     },
     "configurationDefaults": {
+      "csharp.suppressBuildAssetsNotification": true,
+      "dotnet.server.useOmnisharp": false,
       "explorer.fileNesting.enabled": true,
       "explorer.fileNesting.expand": false,
       "explorer.fileNesting.patterns": {
@@ -482,7 +484,8 @@
           "id": "sharpbench.solutionExplorer",
           "name": "%view.solution%",
           "icon": "media/solution.svg",
-          "contextualTitle": "Sharp Bench"
+          "contextualTitle": "Sharp Bench",
+          "visibility": "visible"
         }
       ]
     },
