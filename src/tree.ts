@@ -116,7 +116,8 @@ export class SolutionTree implements vscode.TreeDataProvider<Node> {
   private projectChildren(m: ProjectModel): Node[] {
     if (m.error) {
       const msg = this.id(new Node('Message', vscode.l10n.t('This project failed to load')), 'err:' + m.file);
-      msg.description = m.error;
+      // MSBuild puts the file path first; the reason is what has to be visible.
+      msg.description = m.error.replace(/^.*?\berror\s+[A-Z]*\d*\s*:\s*/, '');
       msg.tooltip = m.error;
       msg.iconPath = new vscode.ThemeIcon('error');
       msg.command = { command: 'sharpbench.checkHealth', title: '' };

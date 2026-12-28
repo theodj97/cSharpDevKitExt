@@ -99,7 +99,7 @@
   "{0} is not part of the open solution.": "{0} no forma parte de la solución abierta.",
   "The .NET SDK was not found. Install it, or set \"dotnet.projectSdkPath\" to the dotnet executable.": "No se encuentra el SDK de .NET. Instálalo o define «dotnet.projectSdkPath» con el ejecutable dotnet.",
   "Restoring NuGet packages…": "Restaurando paquetes NuGet…",
-  "Restoring packages failed. Check your connection and NuGet sources.": "No se pudieron restaurar los paquetes. Revisa la conexión y los orígenes de NuGet.",
+  "Restoring packages failed. See the output for the reason.": "No se pudieron restaurar los paquetes. Mira el motivo en la salida.",
   "Show Output": "Mostrar salida",
   "A group of properties.": "Un grupo de propiedades.",
   "A group of items such as files and references.": "Un grupo de elementos, como archivos y referencias.",

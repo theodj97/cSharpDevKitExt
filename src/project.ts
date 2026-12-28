@@ -1,3 +1,4 @@
+import * as vscode from 'vscode';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { run } from './dotnet';
@@ -46,6 +47,7 @@ async function query(file: string, config: string, tfm: string) {
   const args = ['msbuild', file, `-getItem:${ITEMS}`, `-getProperty:${PROPS}`, `-p:Configuration=${config}`];
   if (tfm) args.push(`-p:TargetFramework=${tfm}`);
   const r = await run(args, { cwd: path.dirname(file), quiet: true, timeoutMs: 120000 });
+  if (r.code === 127) throw new Error(vscode.l10n.t('The .NET SDK was not found. Install it, or set "dotnet.projectSdkPath" to the dotnet executable.'));
   if (r.code !== 0) throw new Error((r.stdout + r.stderr).split('\n').find((l) => /error/i.test(l)) ?? (r.stderr || r.stdout).trim());
   return JSON.parse(r.stdout.slice(r.stdout.indexOf('{')));
 }

@@ -59,7 +59,7 @@ async function restoreIfNeeded(ws: Workspace) {
       const r = await run(['restore', target], { cwd: path.dirname(target) });
       if (r.code !== 0) {
         trace(r.stdout + r.stderr);
-        void vscode.window.showErrorMessage(vscode.l10n.t('Restoring packages failed. Check your connection and NuGet sources.'), vscode.l10n.t('Show Output'))
+        void vscode.window.showErrorMessage(vscode.l10n.t('Restoring packages failed. See the output for the reason.'), vscode.l10n.t('Show Output'))
           .then((a) => a && log().show());
       }
     }
