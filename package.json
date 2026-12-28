@@ -1,0 +1,27 @@
+{
+  "name": "sharp-bench",
+  "displayName": "Sharp Bench",
+  "version": "0.1.0",
+  "publisher": "theo",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "vscode": "^1.106.0"
+  },
+  "main": "./dist/extension.js",
+  "scripts": {
+    "compile": "tsc --noEmit && esbuild src/extension.ts --bundle --platform=node --format=cjs --external:vscode --outfile=dist/extension.js",
+    "test": "node --test --import tsx test/unit/*.test.ts",
+    "package": "npm run compile && vsce package --no-dependencies -o dist/sharp-bench-$npm_package_version.vsix"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/vscode": "1.106",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "fast-xml-parser": "^5.12.2",
+    "playwright": "^1.66.1",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  }
+}
