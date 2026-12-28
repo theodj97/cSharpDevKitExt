@@ -48,7 +48,7 @@ scenario('debug: F5 without launch.json stops on a breakpoint', async (app) => {
   await app.page.keyboard.press('F5');
   await app.answer(undefined, { match: '.NET 5+' });
   await app.answer('App', { match: 'src/App/App.csproj' });
-  await until(async () => (await app.page.locator('text=Paused on breakpoint').count()) > 0, 'the breakpoint', 180000);
+  await until(async () => (await app.page.locator('.debug-top-stack-frame-column, .codicon-debug-stackframe, .codicon-debug-breakpoint-stackframe').count()) > 0, 'the breakpoint', 180000);
   assert.ok(!exists(app, '.vscode/launch.json'));
   await app.page.keyboard.press('Shift+F5');
 });
@@ -58,7 +58,7 @@ scenario('debug a single test stops on a breakpoint', async (app) => {
   await app.page.keyboard.press('F9');
   await until(async () => (await app.page.locator('.testing-run-glyph, [class*="testing-run"]').count()) > 0, 'test glyphs', 120000);
   await app.command('Test: Debug Test at Cursor');
-  await until(async () => (await app.page.locator('text=Paused on breakpoint').count()) > 0, 'the test breakpoint', 180000);
+  await until(async () => (await app.page.locator('.debug-top-stack-frame-column, .codicon-debug-stackframe, .codicon-debug-breakpoint-stackframe').count()) > 0, 'the test breakpoint', 180000);
   await app.page.keyboard.press('Shift+F5');
 });
 
@@ -82,6 +82,8 @@ scenario('files and projects: new file, new project, references, remove', async 
   await app.answer('Widget');
   await until(() => exists(app, 'src/Lib/Widget.cs'), 'Widget.cs');
   assert.match(read(app, 'src/Lib/Widget.cs'), /namespace Lib[\s\S]*class Widget/);
+  await app.page.locator('.tab', { hasText: 'Widget.cs' }).first().waitFor();
+  await app.sleep(2000);
 
   await app.command('.NET: New Project...');
   await app.answer('classlib', { match: 'classlib' });
@@ -91,9 +93,12 @@ scenario('files and projects: new file, new project, references, remove', async 
 
   await app.command('.NET: Add Project Reference');
   await app.answer('Extra', { match: 'src/Extra/Extra.csproj' });
-  const input = app.page.locator('.quick-input-widget .monaco-list-row', { hasText: 'src/Lib/Lib.csproj' });
-  await input.first().waitFor();
-  await input.first().locator('.quick-input-list-checkbox, .monaco-checkbox, input[type="checkbox"]').first().click();
+  const input = app.page.locator('.quick-input-widget input[type="text"]').first();
+  await input.fill('Lib');
+  await app.page.waitForTimeout(500);
+  await app.page.keyboard.press('ArrowDown');
+  await app.page.keyboard.press('Space');
+  await app.page.waitForTimeout(300);
   await app.page.keyboard.press('Enter');
   await until(() => /Lib\.csproj/.test(read(app, 'src/Extra/Extra.csproj')), 'the reference');
 
@@ -130,7 +135,7 @@ scenario('secrets, health check, msbuild completion', async (app) => {
   fs.rmSync(path.join(process.env.HOME, '.microsoft/usersecrets', id), { recursive: true, force: true });
 
   await app.command('C#: Check Health');
-  const frame = app.page.frameLocator('iframe.webview').frameLocator('iframe#active-frame');
+  const frame = app.page.frameLocator("iframe.webview").frameLocator("iframe#active-frame");
   await frame.locator('text=Everything looks good').waitFor({ timeout: 90000 });
   await app.shot('health');
 

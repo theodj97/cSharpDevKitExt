@@ -39,6 +39,12 @@ export async function start(folder, { settings = {}, keepData = false, locale } 
   }
   const browser = await chromium.launch({ args: ['--mute-audio'] });
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, locale });
+  // The web build loads the webview shell from a CDN. Serve the same files from disk so no network is needed.
+  const pre = path.join(vs, 'server/out/vs/workbench/contrib/webview/browser/pre');
+  await page.context().route('https://*.vscode-cdn.net/**/webview/browser/pre/**', (route) => {
+    const file = path.join(pre, path.basename(new URL(route.request().url()).pathname));
+    return fs.existsSync(file) ? route.fulfill({ path: file }) : route.continue();
+  });
   await page.goto(`http://127.0.0.1:${port}/?folder=${encodeURIComponent(folder)}`);
   await page.locator('.monaco-workbench').waitFor({ timeout: 60000 });
   const app = {
