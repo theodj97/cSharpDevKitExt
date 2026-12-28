@@ -105,7 +105,7 @@ const menus = {
     m('addNewFileToFolder', `${s} && explorerResourceIsFolder`, 'navigation@7'),
     m('addNewProjectToFolder', `explorerResourceIsFolder`, 'navigation@8'),
     m('revealInProjectDetails', `${s} && resourceScheme == file && (resourceExtname == .cs || resourceExtname == .csproj)`, 'navigation@21'),
-    m('addProjectToSolutionFromExplorer', `${s} && ${projectRes} && !(resourcePath in ${P}.loadedProjects)`, 'navigation@2'),
+    m('addProjectToSolutionFromExplorer', `${s} && ${projectRes} && resourcePath not in ${P}.loadedProjects`, 'navigation@2'),
     sub('solutionFileManagement', `${s} && ${solutionRes}`, '2_workspace@4'),
     ...['buildSolution', 'rebuildSolution', 'cleanSolution', 'restoreSolution', 'publish'].map((c, i) => m(c, buildRes, `2_${P}_1_build@${i + 1}`)),
     ...['buildFolder', 'rebuildFolder', 'cleanFolder', 'restoreFolder', 'publishFolder'].map((c, i) => m(c, folderRes, `2_${P}_1_build@${i + 1}`)),

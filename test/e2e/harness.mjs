@@ -45,6 +45,7 @@ export async function start(folder, { settings = {}, keepData = false, locale } 
     const file = path.join(pre, path.basename(new URL(route.request().url()).pathname));
     return fs.existsSync(file) ? route.fulfill({ path: file }) : route.continue();
   });
+  if (locale) await page.addInitScript((l) => { localStorage.setItem('vscode.nls.locale', l); document.cookie = 'vscode.nls.locale=' + l; }, locale.slice(0, 2));
   await page.goto(`http://127.0.0.1:${port}/?folder=${encodeURIComponent(folder)}`);
   await page.locator('.monaco-workbench').waitFor({ timeout: 60000 });
   const app = {

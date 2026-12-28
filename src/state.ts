@@ -87,7 +87,7 @@ export class Workspace {
       else {
         const found = await vscode.workspace.findFiles('**/*.{csproj,fsproj,vbproj}', EXCLUDE, 500);
         this.solution = found.length
-          ? { file: '', folders: [], projects: found.map((u) => ({ path: u.fsPath, folder: '' })).sort((a, b) => a.path.localeCompare(b.path)), configurations: ['Debug', 'Release'] }
+          ? { file: '', folders: [], files: [], projects: found.map((u) => ({ path: u.fsPath, folder: '' })).sort((a, b) => a.path.localeCompare(b.path)), configurations: ['Debug', 'Release'] }
           : undefined;
       }
     } catch (e) {

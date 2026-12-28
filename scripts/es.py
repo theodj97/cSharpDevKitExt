@@ -165,6 +165,7 @@ No .NET solution or project in this folder.|No hay ninguna solución ni proyecto
 No project in the solution can be used for this.|Ningún proyecto de la solución sirve para esto.
 Type a name|Escribe un nombre
 A name cannot contain < > : " / \\ | ? *|Un nombre no puede contener < > : " / \\ | ? *
+Some target runtimes of {0} are not installed; running the tests on {1}.|Faltan runtimes de algunas plataformas de {0}; las pruebas se ejecutan en {1}.
 A name cannot start with "." or "-", or end with "." or a space|Un nombre no puede empezar por «.» o «-», ni terminar en «.» o espacio"""
 table = {}
 for line in ES.split('\n'):

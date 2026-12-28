@@ -159,3 +159,10 @@ public class W { public void NotATest() {} }`;
     ['N.M.U', 'InRecord', 4, true], ['N.M.V', 'After', 8, false], ['N.M.V', 'Qualified', 9, false],
   ]);
 });
+
+test('loose solution files are listed under their folder in .sln and .slnx', () => {
+  const x = parseSlnx('/r/x.slnx', '<Solution><Folder Name="/Items/"><File Path="README.md"/></Folder></Solution>');
+  assert.deepEqual(x.files, [{ path: '/r/README.md', folder: 'Items' }]);
+  const s = parseSln('/r/x.sln', 'Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Items", "Items", "{9}"\n\tProjectSection(SolutionItems) = preProject\n\t\tREADME.md = README.md\n\t\tdir\\a.txt = dir\\a.txt\n\tEndProjectSection\nEndProject\n');
+  assert.deepEqual(s.files, [{ path: '/r/README.md', folder: 'Items' }, { path: '/r/dir/a.txt', folder: 'Items' }]);
+});

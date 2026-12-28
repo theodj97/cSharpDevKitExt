@@ -91,6 +91,14 @@ export class SolutionTree implements vscode.TreeDataProvider<Node> {
       out.push(n);
     }
     for (const p of s.projects.filter((p) => p.folder === folder)) out.push(this.projectNode(p.path));
+    for (const f of s.files.filter((f) => f.folder === folder)) {
+      const n = this.id(new Node('File', path.basename(f.path)), 'sfile:' + f.path);
+      n.value = f.path;
+      n.resourceUri = vscode.Uri.file(f.path);
+      n.iconPath = vscode.ThemeIcon.File;
+      n.command = { command: 'vscode.open', title: '', arguments: [n.resourceUri] };
+      out.push(n);
+    }
     return out.sort(byKindThenName);
   }
 

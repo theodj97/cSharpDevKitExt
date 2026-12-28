@@ -8,6 +8,8 @@ export interface Solution {
   file: string;
   /** Solution folder paths such as "src/tools"; empty solutions folders included. */
   folders: string[];
+  /** Loose files kept in the solution, such as README.md under "Solution Items". */
+  files: SolutionProject[];
   projects: SolutionProject[];
   configurations: string[];
 }
@@ -33,7 +35,10 @@ export function parseSln(file: string, text: string): Solution {
   const configs = new Set<string>();
   const section = /GlobalSection\(SolutionConfigurationPlatforms\)[^\n]*\n([\s\S]*?)EndGlobalSection/.exec(text);
   for (const m of section?.[1].matchAll(/^\s*([^|=\n]+)\|/gm) ?? []) configs.add(m[1].trim());
-  const out: Solution = { file, folders: [], projects: [], configurations: [...configs] };
+  const out: Solution = { file, folders: [], projects: [], files: [], configurations: [...configs] };
+  for (const m of text.matchAll(/^Project\([^\n]*"\{([^}]+)\}"\s*\n\s*ProjectSection\(SolutionItems\)[^\n]*\n([\s\S]*?)EndProjectSection/gm)) {
+    for (const item of m[2].matchAll(/^\s*([^=\n]+?)\s*=/gm)) out.files.push({ path: resolveFrom(file, item[1]), folder: folderPath(m[1].toUpperCase()) });
+  }
   for (const [id, e] of entries) {
     if (e.isFolder) out.folders.push(folderPath(id));
     else if (PROJECT.test(e.rel)) out.projects.push({ path: resolveFrom(file, e.rel), folder: folderPath(parent.get(id)) });
@@ -42,10 +47,10 @@ export function parseSln(file: string, text: string): Solution {
 }
 
 export function parseSlnx(file: string, text: string): Solution {
-  const xml = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '', isArray: (n) => ['Project', 'Folder', 'BuildType'].includes(n) }).parse(text);
+  const xml = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '', isArray: (n) => ['Project', 'Folder', 'BuildType', 'File'].includes(n) }).parse(text);
   if (xml.Solution === undefined) throw new Error('Not a .slnx file: no <Solution> element');
   const root = xml.Solution || {};
-  const out: Solution = { file, folders: [], projects: [], configurations: [] };
+  const out: Solution = { file, folders: [], projects: [], files: [], configurations: [] };
   const add = (list: any[] | undefined, folder: string) => {
     for (const p of list ?? []) if (p.Path && PROJECT.test(p.Path)) out.projects.push({ path: resolveFrom(file, p.Path), folder });
   };
@@ -58,6 +63,7 @@ export function parseSlnx(file: string, text: string): Solution {
       if (!out.folders.includes(p)) out.folders.push(p);
     }
     add(f.Project, name);
+    for (const item of f.File ?? []) if (item.Path) out.files.push({ path: resolveFrom(file, item.Path), folder: name });
   }
   out.configurations = (root.Configurations?.BuildType ?? []).map((b: any) => b.Name).filter(Boolean);
   return withDefaults(out);
@@ -77,7 +83,7 @@ export function parseSolution(file: string, read: (f: string) => string = (f) =>
     const wanted = new Set((json.projects as string[]).map((p) => resolveFrom(base.file, p)));
     const projects = base.projects.filter((p) => wanted.has(p.path));
     const folders = base.folders.filter((f) => projects.some((p) => p.folder === f || p.folder.startsWith(f + '/')));
-    return { file, folders, projects, configurations: base.configurations };
+    return { file, folders, projects, files: base.files.filter((x) => folders.includes(x.folder)), configurations: base.configurations };
   }
   return parseSln(file, text);
 }

@@ -7,5 +7,6 @@
 !package.json
 !package.nls*.json
 !README.md
+!docs/*
 !LICENSE
 !CHANGELOG.md

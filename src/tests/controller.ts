@@ -153,6 +153,14 @@ export class Tests {
     return t('{0} targets {1}, but that .NET runtime is not installed. Install it, or turn on "dotnet.testWindow.skipTargetFrameworkCompatibilityCheck".', m.name, m.targetFrameworks.join(', '));
   }
 
+  private async onlyInstalledFramework(m: ProjectModel): Promise<string | undefined> {
+    if (m.targetFrameworks.length < 2 || setting('testWindow.skipTargetFrameworkCompatibilityCheck', false)) return undefined;
+    const majors = await installedRuntimeMajors();
+    const major = (f: string) => Number(/^net(\d+)\.\d/.exec(f)?.[1] ?? NaN);
+    const runnable = m.targetFrameworks.filter((f) => majors.includes(major(f))).sort((a, b) => major(b) - major(a));
+    return runnable.length && runnable.length < m.targetFrameworks.length ? runnable[0] : undefined;
+  }
+
   private async runProject(testRun: vscode.TestRun, m: ProjectModel, items: vscode.TestItem[], wanted: vscode.TestItem[], excluded: Set<vscode.TestItem>,
     token: vscode.CancellationToken, mode: string, say: (s: string) => void) {
     await vscode.workspace.saveAll(false);
@@ -178,6 +186,12 @@ export class Tests {
     const settings = vscode.workspace.getConfiguration('dotnet').get<string>('unitTests.runSettingsPath');
     if (settings) args.push('--settings', path.resolve(vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? m.dir, settings));
     if (mode === 'coverage') args.push('--collect', 'XPlat Code Coverage');
+    // A project that also targets runtimes this machine lacks would fail as a whole; run the newest one it has.
+    const framework = await this.onlyInstalledFramework(m);
+    if (framework) {
+      args.push('-f', framework);
+      say(t('Some target runtimes of {0} are not installed; running the tests on {1}.', m.name, framework) + '\n');
+    }
 
     const code = await this.spawnTest(args, m.dir, token, mode === 'debug', say);
     if (token.isCancellationRequested) return void wanted.forEach((w) => testRun.skipped(w));
