@@ -80,6 +80,24 @@ scenario('tests: inherited tests and derived attributes are never dropped', asyn
   await app.command('Test: Run All Tests');
   // The fixture's 6 of 9, plus Own (passes), the inherited FromBase and the derived attribute (both fail).
   await until(async () => (await app.page.locator('text=7/12').count()) > 0, '7 of 12 passed', 180000);
+  // Saving a file rediscovers the tests: the failure nobody could see in the source must stay.
+  const inherited = () => app.page.locator('.test-explorer [role="treeitem"][aria-label*="FromBase"]');
+  await app.page.locator('.activitybar a[aria-label^="Testing"]').click({ force: true });
+  await app.sleep(1500);
+  if (!(await app.page.locator('.test-explorer').isVisible())) {
+    await app.page.locator('.activitybar a[aria-label^="Testing"]').click({ force: true });
+    await app.sleep(1500);
+  }
+  
+  // Filtering opens the branches that hold a match.
+  await app.page.mouse.click(180, 86);
+  await app.page.keyboard.type('FromBase');
+  await app.sleep(2000);
+  await until(async () => (await inherited().count()) > 0, 'the inherited test in the list');
+  fs.appendFileSync(path.join(app.folder, 'src/Lib/Calculator.cs'), '// touched\n');
+  await app.sleep(8000);
+  assert.ok((await inherited().count()) > 0, 'the inherited test vanished after a save');
+  assert.match(await inherited().first().getAttribute('aria-label'), /fail/i);
 }, {
   prepare: (folder) => fs.writeFileSync(path.join(folder, 'tests/App.XTests/Extra.cs'), `using Xunit;
 namespace App.XTests;

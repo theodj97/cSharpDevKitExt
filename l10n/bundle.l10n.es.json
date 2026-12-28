@@ -157,6 +157,7 @@
   "{0} projects · {1}": "{0} proyectos · {1}",
   "no solution file · {0}": "sin archivo de solución · {0}",
   "Every project in this folder. Use \"Create a Solution File\" to save it.": "Todos los proyectos de la carpeta. Usa «Crear un archivo de solución» para guardarla.",
+  "startup": "inicio",
   "This project failed to load": "No se ha podido cargar este proyecto",
   "Dependencies": "Dependencias",
   "linked": "vinculado",

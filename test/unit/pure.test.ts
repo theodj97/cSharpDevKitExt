@@ -149,6 +149,12 @@ test('a search that fails on every source is an error, not an empty result', () 
   assert.equal(parsePackageSearch('{"searchResult":[{"sourceName":"ok","packages":[]}]}').length, 0);
 });
 
+test('abstract classes list nothing; their concrete neighbours and nested classes do', () => {
+  const src = `public abstract class Base { [Fact] public void FromBase() {} public class In { [Fact] public void Nested() {} } }
+public class Derived : Base { [Fact] public void Own() {} public abstract void M(); [Fact] public void Second() {} }`;
+  assert.deepEqual(discoverTests(src).map((t) => t.method), ['Nested', 'Own', 'Second']);
+});
+
 test('discovery handles file-scoped namespaces, records, structs, generic constraints and indexers', () => {
   const src = `namespace N.M;
 public record class R { [Fact] public void InRecordClass() {} }

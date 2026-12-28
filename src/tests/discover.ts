@@ -20,8 +20,9 @@ export function discoverTests(source: string): SourceTest[] {
   let line = 0, last = 0;
   const lineAt = (i: number) => { for (; last < i; last++) if (code[last] === '\n') line++; return line; };
   let fileNamespace = '';
-  const scopes: { kind: 'namespace' | 'class' | 'other'; name: string }[] = [];
-  let pending: { kind: 'namespace' | 'class'; name: string } | undefined;
+  const scopes: { kind: 'namespace' | 'class' | 'other'; name: string; abstract?: boolean }[] = [];
+  let pending: { kind: 'namespace' | 'class'; name: string; abstract?: boolean } | undefined;
+  let abstract = false;
   let expectName: 'namespace' | 'class' | undefined;
   let brackets = 0, parens = 0, attributes: string[] = [], previous = '';
   let candidate: { name: string; line: number } | undefined;
@@ -40,15 +41,19 @@ export function discoverTests(source: string): SourceTest[] {
     if (expectName) {
       // "record class X" and "record struct X" name themselves on the next token.
       if (t !== 'class' && t !== 'struct') {
-        pending = { kind: expectName, name: t.replace(/\s+/g, '') };
+        pending = { kind: expectName, name: t.replace(/\s+/g, ''), abstract };
+        abstract = false;
         expectName = undefined;
       }
     } else if (t === 'namespace') expectName = 'namespace';
+    else if (t === 'abstract') abstract = true;
     else if (t === 'class' || t === 'record' || t === 'struct') { if (previous !== ':' && previous !== ',') expectName = 'class'; }
     else if (t === '[' && /^$|^[\[\]{};]$/.test(previous) ) { brackets = 1; parens = 0; }
     else if (t === '(') {
       // The identifier right before the first "(" after test attributes is the method name.
-      if (!parens && attributes.some((a) => TEST.test(a)) && /^[A-Za-z_@]\w*$/.test(previous) && !candidate) {
+      // An abstract class runs nothing itself; its tests appear under the classes that inherit them.
+      const base = [...scopes].reverse().find((s) => s.kind === 'class')?.abstract;
+      if (!parens && !base && attributes.some((a) => TEST.test(a)) && /^[A-Za-z_@]\w*$/.test(previous) && !candidate) {
         candidate = { name: previous.replace('@', ''), line: lineAt(m.index!) };
         out.push({
           namespace: [fileNamespace, ...scopes.filter((s) => s.kind === 'namespace').map((s) => s.name)].filter(Boolean).join('.'),
@@ -59,11 +64,11 @@ export function discoverTests(source: string): SourceTest[] {
       }
       parens++;
     } else if (t === ')') parens--;
-    else if (t === '{') { scopes.push(pending ?? { kind: 'other', name: '' }); pending = undefined; attributes = []; candidate = undefined; }
+    else if (t === '{') { abstract = false; scopes.push(pending ?? { kind: 'other', name: '' }); pending = undefined; attributes = []; candidate = undefined; }
     else if (t === '}') { scopes.pop(); attributes = []; candidate = undefined; }
     else if (t === ';') {
       if (pending?.kind === 'namespace') fileNamespace = pending.name;
-      pending = undefined; attributes = []; candidate = undefined;
+      pending = undefined; attributes = []; candidate = undefined; abstract = false;
     } else if (t === '=>') { candidate = undefined; attributes = []; }
     previous = t;
   }

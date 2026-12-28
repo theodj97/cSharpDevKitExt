@@ -70,6 +70,8 @@ export class Tests {
         }
       } else found = await this.fromAssembly(m, build);
       for (const x of found) this.add(root, x);
+      // Tests only a run could name stay listed, or their failures would vanish on the next save.
+      for (const fqn of this.remembered(m.file)) this.add(root, fromFqn(fqn));
       // Listed even when empty: a run adds the tests that only show up in its results.
       roots.push(root);
     }
@@ -94,6 +96,17 @@ export class Tests {
     return item;
   }
 
+  private remembered(project: string): string[] {
+    return this.ws.context.workspaceState.get<string[]>(`unlisted:${project}`, []);
+  }
+
+  /** A whole run says what still exists; a partial one can only add to what is known. */
+  private async remember(project: string, added: vscode.TestItem[], results: TrxResult[], whole: boolean) {
+    const reported = new Set(results.map((r) => r.fqn));
+    const before = this.remembered(project).filter((fqn) => !whole || reported.has(fqn));
+    await this.ws.context.workspaceState.update(`unlisted:${project}`, [...new Set([...before, ...added.map((i) => this.data.get(i)!.fqn)])]);
+  }
+
   /** Items for results that discovery could not see (inherited or generated tests), so no failure goes unshown. */
   private unlisted(testRun: vscode.TestRun, project: string, results: TrxResult[]): vscode.TestItem[] {
     const root = this.controller.items.get(project);
@@ -103,9 +116,7 @@ export class Tests {
     this.methods(root, new Set(), all);
     for (const i of all) known.add(this.data.get(i)!.fqn);
     return [...new Set(results.map((r) => r.fqn))].filter((fqn) => !known.has(fqn)).map((fqn) => {
-      const parts = fqn.split('.');
-      const method = parts.pop()!, cls = parts.pop() ?? '';
-      const item = this.add(root, { namespace: parts.join('.'), classes: cls.split('+'), method, line: 0, theory: false });
+      const item = this.add(root, fromFqn(fqn));
       testRun.started(item);
       return item;
     });
@@ -223,7 +234,9 @@ export class Tests {
 
     const files = walk(results);
     const parsed = files.filter((f) => f.endsWith('.trx')).flatMap((f) => parseTrx(fs.readFileSync(f, 'utf8')));
-    this.report(testRun, [...wanted, ...this.unlisted(testRun, m.file, parsed)], parsed, code);
+    const added = this.unlisted(testRun, m.file, parsed);
+    this.report(testRun, [...wanted, ...added], parsed, code);
+    await this.remember(m.file, added, parsed, whole && parsed.length > 0 && code === 0);
     if (mode === 'coverage') this.addCoverage(testRun, files.filter((f) => f.endsWith('cobertura.xml')), m, say);
     else fs.rmSync(results, { recursive: true, force: true });
   }
@@ -309,6 +322,12 @@ export class Tests {
       }
     }
   }
+}
+
+function fromFqn(fqn: string): SourceTest {
+  const parts = fqn.split('.');
+  const method = parts.pop()!, cls = parts.pop() ?? '';
+  return { namespace: parts.join('.'), classes: cls.split('+'), method, line: 0, theory: false };
 }
 
 function walk(dir: string): string[] {

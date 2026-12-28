@@ -190,7 +190,6 @@ pkg.contributes = {
     { id: `${P}.solutionFileManagement`, label: nls('sub.solution', 'Solution File Management', 'Administración de la solución') },
   ],
   menus,
-  keybindings: [{ command: `${P}.debug.hotReload`, key: 'ctrl+shift+enter', mac: 'cmd+shift+enter', when: 'editorLangId == csharp && !inDebugMode' }],
   taskDefinitions: [{ type: 'dotnet', required: ['task'], properties: {
     task: { type: 'string', description: nls('task.task', 'The dotnet command: build, clean, restore, test, publish or watch.', 'El comando dotnet: build, clean, restore, test, publish o watch.') },
     file: { type: 'string', description: nls('task.file', 'Project or solution file.', 'Archivo de proyecto o de solución.') },

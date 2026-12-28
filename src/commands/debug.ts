@@ -138,7 +138,12 @@ export function registerDebugCommands(ws: Workspace) {
   cmd('debug.fileLaunch', fileLaunch('debug'));
   cmd('debug.noDebugFileLaunch', fileLaunch('run'));
 
-  cmd('debug.selectStartupProject', () => startupProject(ws, true));
+  cmd('debug.selectStartupProject', async (arg) => {
+    const clicked = fsPathOf(arg);
+    await ws.initialize();
+    if (clicked && ws.solution?.projects.some((p) => p.path === clicked) && runnable(await ws.project(clicked))) await ws.setStartupProject(clicked);
+    else await startupProject(ws, true);
+  });
 
   cmd('debug.selectLaunchConfiguration', async (arg) => {
     const project = fsPathOf(arg) ? await pickProject(ws, arg, t('Which project?')) : await startupProject(ws);

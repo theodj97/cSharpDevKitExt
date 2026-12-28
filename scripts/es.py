@@ -103,6 +103,7 @@ Restoring NuGet packages…|Restaurando paquetes NuGet…
 Which project do you want to publish?|¿Qué proyecto quieres publicar?
 Stop Debugging and Start Hot Reload|Detener la depuración e iniciar la recarga activa
 Hot Reload runs without the debugger.|La recarga activa funciona sin el depurador.
+startup|inicio
 Restoring packages failed. See the output for the reason.|No se pudieron restaurar los paquetes. Mira el motivo en la salida.
 Show Output|Mostrar salida
 A group of properties.|Un grupo de propiedades.

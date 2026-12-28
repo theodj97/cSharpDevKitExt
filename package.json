@@ -973,14 +973,6 @@
         }
       ]
     },
-    "keybindings": [
-      {
-        "command": "sharpbench.debug.hotReload",
-        "key": "ctrl+shift+enter",
-        "mac": "cmd+shift+enter",
-        "when": "editorLangId == csharp && !inDebugMode"
-      }
-    ],
     "taskDefinitions": [
       {
         "type": "dotnet",

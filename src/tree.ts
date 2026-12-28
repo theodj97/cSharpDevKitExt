@@ -106,6 +106,7 @@ export class SolutionTree implements vscode.TreeDataProvider<Node> {
     const n = this.id(new Node('Project', path.basename(file).replace(/\.\w+proj$/i, ''), C), 'p:' + file);
     n.project = file;
     n.value = file;
+    if (file === this.ws.startupProject) n.description = vscode.l10n.t('startup');
     n.resourceUri = vscode.Uri.file(file);
     n.iconPath = new vscode.ThemeIcon(fs.existsSync(file) ? 'project' : 'warning');
     n.command = { command: 'vscode.open', title: '', arguments: [vscode.Uri.file(file)] };

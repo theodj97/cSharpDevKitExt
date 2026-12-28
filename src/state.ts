@@ -21,7 +21,7 @@ export class Workspace {
   get configuration(): string { return this.context.workspaceState.get('configuration', 'Debug'); }
   async setConfiguration(v: string) { await this.context.workspaceState.update('configuration', v); this.refresh(); }
   get startupProject(): string | undefined { return this.context.workspaceState.get('startupProject'); }
-  setStartupProject(v: string) { return this.context.workspaceState.update('startupProject', v); }
+  async setStartupProject(v: string) { await this.context.workspaceState.update('startupProject', v); this.changed.fire(); }
   profileFor(project: string): string | undefined { return this.context.workspaceState.get(`profile:${project}`); }
   setProfile(project: string, v: string) { return this.context.workspaceState.update(`profile:${project}`, v); }
   frameworkFor(project: string): string { return this.context.workspaceState.get(`tfm:${project}`, ''); }
