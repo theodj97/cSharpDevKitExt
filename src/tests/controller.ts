@@ -69,21 +69,46 @@ export class Tests {
           try { found.push(...discoverTests(fs.readFileSync(f.path, 'utf8')).map((x) => ({ ...x, file: f.path }))); } catch { /* unreadable file */ }
         }
       } else found = await this.fromAssembly(m, build);
-      for (const x of found) {
-        const cls = classFqn(x);
-        const ns = x.namespace || t('(global)');
-        let nsItem = root.children.get(`${m.file}|${ns}`);
-        if (!nsItem) root.children.add((nsItem = this.make(`${m.file}|${ns}`, ns, { kind: 'namespace', project: m.file, fqn: x.namespace })));
-        const uri = x.file ? vscode.Uri.file(x.file) : undefined;
-        let clsItem = nsItem.children.get(`${m.file}|${cls}`);
-        if (!clsItem) nsItem.children.add((clsItem = this.make(`${m.file}|${cls}`, x.classes.join('.'), { kind: 'class', project: m.file, fqn: cls }, uri)));
-        const item = this.make(`${m.file}|${cls}.${x.method}`, x.method, { kind: 'method', project: m.file, fqn: `${cls}.${x.method}` }, uri);
-        if (uri) item.range = new vscode.Range(x.line, 0, x.line, 0);
-        clsItem.children.add(item);
-      }
-      if (found.length || !fromSource) roots.push(root);
+      for (const x of found) this.add(root, x);
+      // Listed even when empty: a run adds the tests that only show up in its results.
+      roots.push(root);
     }
     if (g === this.generation) this.controller.items.replace(roots);
+  }
+
+  private add(root: vscode.TestItem, x: SourceTest & { file?: string }): vscode.TestItem {
+    const project = this.data.get(root)!.project;
+    const cls = classFqn(x);
+    const ns = x.namespace || t('(global)');
+    let nsItem = root.children.get(`${project}|${ns}`);
+    if (!nsItem) root.children.add((nsItem = this.make(`${project}|${ns}`, ns, { kind: 'namespace', project, fqn: x.namespace })));
+    const uri = x.file ? vscode.Uri.file(x.file) : undefined;
+    let clsItem = nsItem.children.get(`${project}|${cls}`);
+    if (!clsItem) nsItem.children.add((clsItem = this.make(`${project}|${cls}`, x.classes.join('.'), { kind: 'class', project, fqn: cls }, uri)));
+    let item = clsItem.children.get(`${project}|${cls}.${x.method}`);
+    if (!item) {
+      item = this.make(`${project}|${cls}.${x.method}`, x.method, { kind: 'method', project, fqn: `${cls}.${x.method}` }, uri);
+      if (uri) item.range = new vscode.Range(x.line, 0, x.line, 0);
+      clsItem.children.add(item);
+    }
+    return item;
+  }
+
+  /** Items for results that discovery could not see (inherited or generated tests), so no failure goes unshown. */
+  private unlisted(testRun: vscode.TestRun, project: string, results: TrxResult[]): vscode.TestItem[] {
+    const root = this.controller.items.get(project);
+    if (!root) return [];
+    const known = new Set<string>();
+    const all: vscode.TestItem[] = [];
+    this.methods(root, new Set(), all);
+    for (const i of all) known.add(this.data.get(i)!.fqn);
+    return [...new Set(results.map((r) => r.fqn))].filter((fqn) => !known.has(fqn)).map((fqn) => {
+      const parts = fqn.split('.');
+      const method = parts.pop()!, cls = parts.pop() ?? '';
+      const item = this.add(root, { namespace: parts.join('.'), classes: cls.split('+'), method, line: 0, theory: false });
+      testRun.started(item);
+      return item;
+    });
   }
 
   /** Discovery from the built assembly, used when source discovery is turned off. */
@@ -198,7 +223,7 @@ export class Tests {
 
     const files = walk(results);
     const parsed = files.filter((f) => f.endsWith('.trx')).flatMap((f) => parseTrx(fs.readFileSync(f, 'utf8')));
-    this.report(testRun, wanted, parsed, code);
+    this.report(testRun, [...wanted, ...this.unlisted(testRun, m.file, parsed)], parsed, code);
     if (mode === 'coverage') this.addCoverage(testRun, files.filter((f) => f.endsWith('cobertura.xml')), m, say);
     else fs.rmSync(results, { recursive: true, force: true });
   }
@@ -246,7 +271,8 @@ export class Tests {
       const d = this.data.get(item)!;
       const found = byFqn.get(d.fqn);
       if (!found) {
-        if (code !== 0 && !results.length) testRun.errored(item, new vscode.TestMessage(t('The tests did not run: the build or the test host failed. See the test output.')));
+        // A failed run with no failed test means something broke: never let that look like a skip.
+        if (code !== 0 && !results.some((r) => r.outcome === 'failed')) testRun.errored(item, new vscode.TestMessage(t('The tests did not run: the build or the test host failed. See the test output.')));
         else testRun.skipped(item);
         continue;
       }

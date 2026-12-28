@@ -1,20 +1,22 @@
 # Sharp Bench
 
-Explorador de soluciones, explorador de pruebas, NuGet y gestión de proyectos C# para **VSCodium**, con las funciones de C# Dev Kit que se pueden reproducir de forma libre.
+[Español](README.es.md)
 
-Es una implementación propia. No contiene código, iconos ni binarios de Microsoft. El lenguaje (Roslyn) y el depurador (netcoredbg) vienen de la extensión abierta [`muhammad-sammy.csharp`](https://open-vsx.org/extension/muhammad-sammy/csharp), que se instala sola como dependencia.
+Solution Explorer, Test Explorer, NuGet and C# project management for **VSCodium**, with the C# Dev Kit features that can be reproduced with open tools.
 
-![Árbol de la solución](docs/arbol.png)
+It is an independent implementation. It contains no Microsoft code, icons or binaries. The language service (Roslyn) and the debugger (netcoredbg) come from the open extension [`muhammad-sammy.csharp`](https://open-vsx.org/extension/muhammad-sammy/csharp), installed automatically as a dependency.
 
-## Instalar
+![Solution tree](docs/arbol.png)
 
-Necesitas:
+## Install
 
-- VSCodium 1.106 o posterior.
-- El SDK de .NET 8 o posterior (`dotnet --version` debe responder).
-- Para compilar el paquete: Node.js 22 o posterior.
+You need:
 
-Compila el paquete desde esta carpeta:
+- VSCodium 1.106 or later.
+- The .NET SDK 8 or later (`dotnet --version` must answer).
+- To build the package: Node.js 22 or later.
+
+Build the package from this folder:
 
 ```bash
 npm ci
@@ -24,68 +26,70 @@ npm ci
 npm run package
 ```
 
-Instálalo:
+Install it:
 
 ```bash
 codium --install-extension dist/sharp-bench-0.1.0.vsix
 ```
 
-Si usas VSCodium en Windows contra WSL (Open Remote - WSL), instálalo **en WSL**: abre la carpeta remota, ve a Extensiones, menú «…», «Instalar desde VSIX…» y elige el archivo.
+If you use VSCodium on Windows against WSL (Open Remote - WSL), install it **in WSL**: open the remote folder, go to Extensions, menu "…", "Install from VSIX…" and pick the file.
 
-No la uses en la misma ventana que C# Dev Kit.
+Do not use it in the same window as C# Dev Kit.
 
-## Primer uso
+## First use
 
-1. Abre una carpeta con una solución (`.sln`, `.slnx`, `.slnf`) o con proyectos `.csproj`. Acepta la confianza del área de trabajo.
-2. La vista **Explorador de soluciones** aparece en el Explorador (abajo). La primera vez se despliega sola. Si hay varias soluciones se abre una y puedes cambiarla desde el menú «…».
-3. Los paquetes NuGet se restauran solos la primera vez.
-4. Pulsa **F5** con un archivo C# abierto, elige «.NET 5+ and .NET Core» y el proyecto de inicio. No hace falta `launch.json`.
-5. La vista **Pruebas** lista las pruebas xUnit, NUnit y MSTest.
+1. Open a folder with a solution (`.sln`, `.slnx`, `.slnf`) or with `.csproj` projects. Accept workspace trust.
+2. The **Solution Explorer** view appears in the Explorer, at the bottom. It unfolds by itself the first time. With several solutions one is opened and you can switch from the "…" menu.
+3. NuGet packages are restored automatically the first time.
+4. Press **F5** with a C# file open, choose ".NET 5+ and .NET Core" and the startup project. No `launch.json` is needed.
+5. The **Testing** view lists xUnit, NUnit and MSTest tests.
 
-## Qué hace
+## What it does
 
-| Área | Funciones |
+| Area | Features |
 |---|---|
-| Solución | Árbol con carpetas de solución, proyectos, archivos anidados y dependencias. Crear, abrir y cambiar solución; modo sin solución. |
-| Proyectos | Nuevo proyecto y archivo desde las plantillas de `dotnet new`, añadir y quitar proyectos, referencias y archivos vinculados. Quitar nunca borra archivos. |
-| Compilar | Compilar, recompilar, limpiar, restaurar, publicar, cancelar, elegir configuración, tareas `dotnet`, errores en Problemas. |
-| Ejecutar y depurar | Proyecto de inicio, perfiles de `launchSettings.json`, plataforma de destino, iniciar con y sin depurar, iniciar paso a paso, recarga activa con `dotnet watch`. |
-| Pruebas | Descubrir desde el código, ejecutar, depurar, mensajes con archivo y línea, cobertura (`coverlet.collector`). |
-| NuGet | Buscar en tus orígenes, instalar, actualizar, quitar, marcar paquetes vulnerables, versiones preliminares. |
-| Otros | Secretos de usuario, comprobación de estado, recopilar registros, compilación en tiempo de diseño, autocompletado en `.csproj`, esquemas de `appsettings.json` y `launchSettings.json`. |
+| Solution | Tree with solution folders, projects, nested files and dependencies. Create, open and switch solution; mode without a solution. |
+| Projects | New project and file from `dotnet new` templates, add and remove projects, references and linked files. Removing never deletes files. |
+| Build | Build, rebuild, clean, restore, publish, cancel, configuration, `dotnet` tasks, errors in Problems. |
+| Run and debug | Startup project, `launchSettings.json` profiles, target framework, start with and without the debugger, step into new instance, Hot Reload with `dotnet watch`. |
+| Tests | Discovery from source, run, debug, messages with file and line, coverage (`coverlet.collector`). |
+| NuGet | Search your sources, install, update, remove, mark vulnerable packages, prereleases. |
+| Other | User secrets, health check, collect logs, design-time build, completion in `.csproj`, schemas for `appsettings.json` and `launchSettings.json`. |
 
-Textos en inglés y español.
+Interface texts in English and Spanish.
 
-## Qué no hace, o hace distinto
+## What it does not do, or does differently
 
-La lista completa, comando a comando, está en [docs/paridad.md](docs/paridad.md). Lo principal:
+The full list, command by command, is in [docs/parity.md](docs/parity.md). The main points:
 
-- **Nada de Visual Studio ni Copilot**: ni cuentas, ni licencias, ni funciones de IA.
-- **Recarga activa solo sin depurador** (`dotnet watch`). netcoredbg no la permite mientras depuras.
-- **Depurador distinto** (netcoredbg, no `vsdbg`): sin Edit and Continue, y algunas expresiones complejas no se evalúan.
-- **Sin BuildX**: se compila con `dotnet build`.
-- Los casos de una prueba `[Theory]`/`[TestCase]` se muestran como **una sola prueba**; falla si falla algún caso.
-- Proyectos que usan solo Microsoft.Testing.Platform (sin VSTest) pueden no ejecutarse desde la vista Pruebas.
-- .NET Framework 4.x y la depuración en Windows y macOS **no se han probado**. Se ha probado en Linux (también el servidor de VSCodium para WSL es Linux).
+- **No Visual Studio or Copilot**: no accounts, licences or AI features.
+- **Hot Reload only without the debugger** (`dotnet watch`, in the project's Debug menu). netcoredbg cannot do it while debugging; if you ask while debugging, it offers to stop first.
+- **A different debugger** (netcoredbg, not `vsdbg`): no Edit and Continue, and some complex expressions are not evaluated.
+- **No BuildX**: builds use `dotnet build`.
+- Publish publishes **one application project** (it asks which), not the whole solution.
+- The cases of a `[Theory]`/`[TestCase]` test show as **one test**; it fails if any case fails.
+- Tests that the source does not show (inherited or generated) appear in the view after you run them.
+- Projects that use only Microsoft.Testing.Platform (no VSTest) may not run from the Testing view.
+- .NET Framework 4.x, and debugging on Windows and macOS, **have not been tested**. It was tested on Linux (the VSCodium server for WSL is Linux too). The Spanish interface was not checked on screen.
 
-## Si algo falla
+## When something fails
 
-- Ejecuta **C#: Comprobar el estado** desde la paleta de comandos. Dice qué falta.
-- Mira la salida **Sharp Bench** (panel Salida).
-- **.NET: Recopilar registros de Sharp Bench** guarda todo en un archivo. Léelo antes de compartirlo: contiene rutas de tu equipo.
+- Run **C#: Check Health** from the command palette. It says what is missing.
+- Read the **Sharp Bench** output (Output panel).
+- **.NET: Collect Sharp Bench logs** saves everything to a file. Read it before sharing: it contains paths from your machine.
 
-## Desarrollo
+## Development
 
 ```bash
 npm test
 ```
 
-Las pruebas de extremo a extremo usan un VSCodium web sin ventanas. Descárgalo una vez en `.vscodium-test/server` (archivo `vscodium-reh-web-linux-x64-*.tar.gz` de las [publicaciones de VSCodium](https://github.com/VSCodium/vscodium/releases)), instala el navegador con `npx playwright install chromium`, y ejecuta:
+The end-to-end tests drive a windowless web build of VSCodium. Download it once into `.vscodium-test/server` (`vscodium-reh-web-linux-x64-*.tar.gz` from the [VSCodium releases](https://github.com/VSCodium/vscodium/releases)), install the browser with `npx playwright install chromium`, and run:
 
 ```bash
 npm run test:e2e
 ```
 
-`npm run test:e2e` instala el `.vsix` en `.vscodium-test/ext`, así que no toca tu VSCodium. `node --test --import tsx verify/check-edits.ts` comprueba con el `dotnet` real que las ediciones de la solución nunca borran archivos.
+It installs the `.vsix` into `.vscodium-test/ext`, so your VSCodium is not touched. `node --test --import tsx verify/check-edits.ts` checks with the real `dotnet` that solution edits never delete a file.
 
-Licencia: MIT.
+Licence: MIT.

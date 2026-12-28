@@ -55,7 +55,17 @@ async function restoreIfNeeded(ws: Workspace) {
   const pending = (await ws.projects()).filter((m) => m.needsRestore);
   if (!pending.length) return;
   await vscode.window.withProgress({ location: vscode.ProgressLocation.Window, title: vscode.l10n.t('Restoring NuGet packages…') }, async () => {
-    for (const target of ws.solution!.file && !ws.solution!.file.endsWith('.slnf') ? [ws.solution!.file] : pending.map((m) => m.file)) {
+    // The C# language server restores what it loads. A second restore running beside it makes it report
+    // the project as broken, so wait for that one and only restore what it leaves behind.
+    let left = pending;
+    if (vscode.workspace.getConfiguration('dotnet').get('projects.enableAutomaticRestore', true)) {
+      for (let waited = 0; left.length && waited < 90; waited += 3) {
+        await new Promise((r) => setTimeout(r, 3000));
+        left = left.filter((m) => !fs.existsSync(path.join(m.dir, 'obj', 'project.assets.json')));
+      }
+      if (!left.length) return;
+    }
+    for (const target of ws.solution!.file && !ws.solution!.file.endsWith('.slnf') ? [ws.solution!.file] : left.map((m) => m.file)) {
       const r = await run(['restore', target], { cwd: path.dirname(target) });
       if (r.code !== 0) {
         trace(r.stdout + r.stderr);

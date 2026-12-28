@@ -100,6 +100,9 @@ Configuration used to build, run and test|Configuración con la que se compila, 
 {0} is not part of the open solution.|{0} no forma parte de la solución abierta.
 The .NET SDK was not found. Install it, or set "dotnet.projectSdkPath" to the dotnet executable.|No se encuentra el SDK de .NET. Instálalo o define «dotnet.projectSdkPath» con el ejecutable dotnet.
 Restoring NuGet packages…|Restaurando paquetes NuGet…
+Which project do you want to publish?|¿Qué proyecto quieres publicar?
+Stop Debugging and Start Hot Reload|Detener la depuración e iniciar la recarga activa
+Hot Reload runs without the debugger.|La recarga activa funciona sin el depurador.
 Restoring packages failed. See the output for the reason.|No se pudieron restaurar los paquetes. Mira el motivo en la salida.
 Show Output|Mostrar salida
 A group of properties.|Un grupo de propiedades.

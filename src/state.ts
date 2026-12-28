@@ -42,6 +42,8 @@ export class Workspace {
       const folder = vscode.workspace.workspaceFolders?.[0];
       const setting = vscode.workspace.getConfiguration('dotnet').get<string>('defaultSolution');
       const configured = setting && setting !== 'disable' && folder ? path.resolve(folder.uri.fsPath, setting) : undefined;
+      // '' is the user's choice of "no solution"; undefined means nothing was chosen yet.
+      if (remembered === '') return void (await this.load(undefined));
       let pick = [remembered, configured].find((f) => f && fs.existsSync(f));
       if (!pick && files.length) {
         // Several solutions: open the most likely one right away and offer the others.
@@ -75,7 +77,7 @@ export class Workspace {
   }
 
   async openWorkspaceMode() {
-    await this.context.workspaceState.update('solution', undefined);
+    await this.context.workspaceState.update('solution', '');
     await this.load(undefined);
   }
 

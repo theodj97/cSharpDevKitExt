@@ -21,7 +21,8 @@ export function parseTrx(xml: string): TrxResult[] {
     const name = String(r.testName);
     // xunit repeats the class in the method name and adds theory arguments; keep only the method.
     const bare = String(method?.name ?? name).split('(')[0].split('.').pop()!;
-    const cls = String(method?.className ?? '').split(',')[0];
+    // NUnit writes parameterised and generic fixtures as "Fx(1,2)" and "Fx<Int32>"; the source says "Fx".
+    const cls = String(method?.className ?? '').replace(/\(.*\)|<.*>/g, '').split(',')[0];
     const [h, m, s] = String(r.duration ?? '0:0:0').split(':').map(Number);
     return {
       fqn: cls ? `${cls}.${bare}` : bare,

@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import * as net from 'node:net';
 import { Workspace } from '../state';
 import { ProjectModel } from '../project';
 import { parseLaunchSettings, LaunchProfile, splitArgs } from '../launch';
@@ -69,6 +70,28 @@ async function warnDebugType(m: ProjectModel) {
   void vscode.window.showWarningMessage(t('{0} uses DebugType "{1}". Breakpoints need DebugType "portable".', m.name, m.debugType));
 }
 
+/** Without a debugger nothing reads the output, so wait for the profile's port and then open the browser. */
+async function openWhenListening(ws: Workspace, project: string, execution: vscode.TaskExecution) {
+  const all = profilesOf(project);
+  const profile = all.find((p) => p.name === ws.profileFor(project)) ?? all.find((p) => p.commandName === 'Project') ?? all[0];
+  if (!profile?.launchBrowser || !profile.url) return;
+  const first = profile.url.replace(/\/\/([*+]|0\.0\.0\.0)/, '//localhost');
+  const url = new URL(first);
+  for (let i = 0; i < 120 && vscode.tasks.taskExecutions.includes(execution); i++) {
+    const open = await new Promise<boolean>((resolve) => {
+      const socket = net.connect(Number(url.port || (url.protocol === 'https:' ? 443 : 80)), url.hostname);
+      socket.once('connect', () => { socket.destroy(); resolve(true); });
+      socket.once('error', () => resolve(false));
+    });
+    if (open) {
+      const target = /^https?:/.test(profile.launchUrl ?? '') ? profile.launchUrl! : new URL(profile.launchUrl ?? '', url).toString();
+      await vscode.env.openExternal(vscode.Uri.parse(target));
+      return;
+    }
+    await new Promise((r) => setTimeout(r, 500));
+  }
+}
+
 export async function launch(ws: Workspace, project: string, mode: Mode): Promise<boolean> {
   const m = await ws.project(project);
   if (m.error) throw new Error(m.error);
@@ -83,7 +106,8 @@ export async function launch(ws: Workspace, project: string, mode: Mode): Promis
     const task = dotnetTask(`run: ${m.name}`, [], config.cwd, { type: 'sharpbench', project }, config.env);
     task.execution = new vscode.ProcessExecution(isDll ? dotnetPath() : config.program, isDll ? [config.program, ...config.args] : config.args, { cwd: config.cwd, env: dotnetEnv(config.env) });
     task.problemMatchers = [];
-    await vscode.tasks.executeTask(task);
+    const execution = await vscode.tasks.executeTask(task);
+    if (m.isWeb) void openWhenListening(ws, project, execution);
     return true;
   }
   await warnDebugType(m);
@@ -156,6 +180,13 @@ export function registerDebugCommands(ws: Workspace) {
     if (watch && vscode.tasks.taskExecutions.includes(watch)) return void (await vscode.commands.executeCommand('sharpbench.debug.showHotReloadPanel'));
     const project = fsPathOf(arg) ? await pickProject(ws, arg, t('Which project?')) : await startupProject(ws);
     if (!project) return;
+    // Hot Reload starts its own copy of the app, which would collide with the one being debugged.
+    const session = vscode.debug.activeDebugSession;
+    if (session?.type === 'coreclr') {
+      const stop = t('Stop Debugging and Start Hot Reload');
+      if (await vscode.window.showWarningMessage(t('Hot Reload runs without the debugger.'), { modal: true }, stop) !== stop) return;
+      await vscode.debug.stopDebugging(session);
+    }
     const c = vscode.workspace.getConfiguration('csharp');
     const verbosity = c.get('debug.hotReloadVerbosity', 'minimal');
     const args = ['watch', ...(verbosity === 'minimal' ? [] : ['--verbose']), '--project', project];

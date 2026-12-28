@@ -89,7 +89,10 @@ export function registerBuildCommands(ws: Workspace) {
   }
 
   const publish = async (arg?: unknown) => {
-    const target = await buildTarget(ws, arg);
+    let target = await buildTarget(ws, arg);
+    if (!target) return false;
+    // "dotnet publish -o" on several projects mixes them all in one folder, so publish one application.
+    if (!/\.\w+proj$/i.test(target)) target = await publishable(ws, target);
     if (!target) return false;
     const base = fs.statSync(target).isDirectory() ? target : path.dirname(target);
     const chosen = await vscode.window.showOpenDialog({
@@ -144,6 +147,17 @@ function taskFor(ws: Workspace, def: vscode.TaskDefinition & { task: string }, f
   else if (['build', 'clean', 'restore', 'publish', 'rebuild'].includes(verb)) args = buildArgs(verb as Verb, file, ws.configuration);
   else args = [verb, file];
   return dotnetTask(`${verb}: ${path.basename(file)}`, args, path.dirname(file), def);
+}
+
+/** The application to publish for a solution or a folder; asks when there are several. */
+async function publishable(ws: Workspace, target: string): Promise<string | undefined> {
+  const folder = fs.statSync(target).isDirectory() ? target : undefined;
+  const apps = (await ws.projects()).filter((m) => /^(win)?exe$/i.test(m.outputType) && !m.isTest && (!folder || !path.relative(folder, m.file).startsWith('..')));
+  if (!apps.length) { void vscode.window.showWarningMessage(t('No project in the solution produces an application to run.')); return undefined; }
+  if (apps.length === 1) return apps[0].file;
+  const pick = await vscode.window.showQuickPick(
+    apps.map((m) => ({ label: m.name, description: vscode.workspace.asRelativePath(m.file), file: m.file })), { placeHolder: t('Which project do you want to publish?') });
+  return pick?.file;
 }
 
 async function designTime(ws: Workspace, arg: unknown, withBinlog: boolean) {

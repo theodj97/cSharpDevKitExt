@@ -146,9 +146,8 @@ const menus = {
   ],
   'editor/title': [m('openSolution', `${P}.activeFileOutsideSolution`, 'navigation@0')],
   'editor/title/run': [m('debug.noDebugFileLaunch', `editorLangId == csharp && ${s}`, 'navigation@0'), m('debug.fileLaunch', `editorLangId == csharp && ${s}`, 'navigation@1')],
-  'debug/toolBar': [m('debug.hotReload', 'debugType == coreclr', 'navigation@65')],
   [`${P}.nuget`]: [m('addNuGetPackage', '', '1@1'), m('updateNuGetPackage', '', '1@2'), m('removeNuGetPackage', '', '1@3')],
-  [`${P}.projectLaunch`]: [m('debug.projectDebugLaunch', '', '1@1'), m('debug.noDebugProjectLaunch', '', '1@2'), m('debug.stepIntoProjectLaunch', '', '1@3')],
+  [`${P}.projectLaunch`]: [m('debug.projectDebugLaunch', '', '1@1'), m('debug.noDebugProjectLaunch', '', '1@2'), m('debug.stepIntoProjectLaunch', '', '1@3'), m('debug.hotReload', '', '2@1')],
   [`${P}.solutionFileManagement`]: [m('addNewProject', '', '1@1'), m('addExistingProject', '', '1@2'), m('removeProject', '', '1@3')],
 };
 menus.commandPalette = commands.filter((c) => c[5] !== undefined && c[5] !== '').map((c) => ({ command: `${P}.${c[0]}`, when: c[5] === false ? 'false' : c[5] }));
@@ -158,7 +157,6 @@ Object.assign(pkg, {
   description: nls('description', 'Solution Explorer, Test Explorer, NuGet and project management for C# on VSCodium.', 'Explorador de soluciones, de pruebas, NuGet y gestión de proyectos C# en VSCodium.'),
   categories: ['Programming Languages', 'Testing', 'Debuggers'],
   icon: 'media/icon.png',
-  repository: { type: 'git', url: 'local' },
   l10n: './l10n',
   extensionDependencies: ['muhammad-sammy.csharp'],
   extensionKind: ['workspace'],
@@ -192,7 +190,7 @@ pkg.contributes = {
     { id: `${P}.solutionFileManagement`, label: nls('sub.solution', 'Solution File Management', 'Administración de la solución') },
   ],
   menus,
-  keybindings: [{ command: `${P}.debug.hotReload`, key: 'ctrl+shift+enter', mac: 'cmd+shift+enter', when: 'debugType == coreclr && inDebugMode' }],
+  keybindings: [{ command: `${P}.debug.hotReload`, key: 'ctrl+shift+enter', mac: 'cmd+shift+enter', when: 'editorLangId == csharp && !inDebugMode' }],
   taskDefinitions: [{ type: 'dotnet', required: ['task'], properties: {
     task: { type: 'string', description: nls('task.task', 'The dotnet command: build, clean, restore, test, publish or watch.', 'El comando dotnet: build, clean, restore, test, publish o watch.') },
     file: { type: 'string', description: nls('task.file', 'Project or solution file.', 'Archivo de proyecto o de solución.') },

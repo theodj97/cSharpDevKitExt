@@ -8,7 +8,9 @@ import { start, copyFixture, reinstall } from './harness.mjs';
 
 const only = process.argv[2];
 const scenarios = [];
-const scenario = (name, f) => scenarios.push({ name, f });
+const scenario = (name, f, options = {}) => scenarios.push({ name, f, ...options });
+/** Test processes still alive for this copy of the fixture. */
+const testProcesses = (app) => Number(execFileSync('sh', ['-c', `pgrep -fc '${app.folder}/[t]ests/' || true`]).toString()) || 0;
 const read = (app, rel) => fs.readFileSync(path.join(app.folder, rel), 'utf8');
 const exists = (app, rel) => fs.existsSync(path.join(app.folder, rel));
 async function until(check, what, timeout = 90000) {
@@ -60,6 +62,55 @@ scenario('debug a single test stops on a breakpoint', async (app) => {
   await app.command('Test: Debug Test at Cursor');
   await until(async () => (await app.page.locator('.debug-top-stack-frame-column, .codicon-debug-stackframe, .codicon-debug-breakpoint-stackframe').count()) > 0, 'the test breakpoint', 180000);
   await app.page.keyboard.press('Shift+F5');
+  await until(() => testProcesses(app) <= 0, 'the test processes to end after Stop', 60000);
+});
+
+scenario('cold open: an unrestored clone shows no error and lists its tests', async (app) => {
+  const projects = ['src/App', 'src/Lib', 'src/Web', 'tests/App.XTests', 'tests/App.NTests', 'tests/App.MTests'];
+  await until(() => projects.every((p) => exists(app, `${p}/obj/project.assets.json`)), 'the restore', 180000);
+  await app.sleep(20000);
+  assert.deepEqual(await app.notifications(), []);
+  await app.command('Testing: Focus on Test Explorer View');
+  for (const p of ['App.XTests', 'App.NTests', 'App.MTests']) await until(async () => (await app.page.locator('[role="treeitem"]', { hasText: p }).count()) > 0, p);
+}, { restore: false });
+
+scenario('tests: inherited tests and derived attributes are never dropped', async (app) => {
+  await app.command('Testing: Focus on Test Explorer View');
+  await until(async () => (await app.page.locator('[role="treeitem"]', { hasText: 'App.XTests' }).count()) > 0, 'discovered tests');
+  await app.command('Test: Run All Tests');
+  // The fixture's 6 of 9, plus Own (passes), the inherited FromBase and the derived attribute (both fail).
+  await until(async () => (await app.page.locator('text=7/12').count()) > 0, '7 of 12 passed', 180000);
+}, {
+  prepare: (folder) => fs.writeFileSync(path.join(folder, 'tests/App.XTests/Extra.cs'), `using Xunit;
+namespace App.XTests;
+public abstract class BaseTests { [Fact] public void FromBase() => Assert.True(false); }
+public class DerivedTests : BaseTests { [Fact] public void Own() { } }
+public sealed class Slow : FactAttribute { }
+public class CustomTests { [Slow] public void Custom() => Assert.True(false); }
+`),
+});
+
+scenario('debug: the web project stops on a breakpoint', async (app) => {
+  await app.open('Program.cs Web', 7);
+  await app.page.keyboard.press('F9');
+  await app.page.keyboard.press('F5');
+  await app.answer(undefined, { match: '.NET 5+' });
+  await app.answer('Web', { match: 'src/Web/Web.csproj' });
+  await until(async () => (await app.page.locator('.debug-top-stack-frame-column, .codicon-debug-stackframe, .codicon-debug-breakpoint-stackframe').count()) > 0, 'the breakpoint', 180000);
+  await app.page.keyboard.press('Shift+F5');
+});
+
+scenario('"Open Without a Solution" is remembered after a reload', async (app) => {
+  await app.command('.NET: Open Without a Solution');
+  await app.focusSolution();
+  const workspace = () => app.page.locator('[role="treeitem"]', { hasText: 'no solution file' });
+  await until(async () => (await workspace().count()) > 0, 'workspace mode');
+  await app.sleep(3000);
+  await app.page.reload();
+  await app.page.locator('.monaco-workbench').waitFor({ timeout: 60000 });
+  await app.sleep(10000);
+  await app.focusSolution();
+  await until(async () => (await workspace().count()) > 0, 'workspace mode after the reload');
 });
 
 scenario('build: a compile error reaches Problems, then clean build passes', async (app) => {
@@ -177,7 +228,8 @@ for (const [i, s] of scenarios.entries()) {
   else {
     folder = copyFixture();
     fs.rmSync(path.join(folder, 'DemoClassic.sln'));
-    execFileSync('dotnet', ['restore', 'Demo.slnx'], { cwd: folder, stdio: 'ignore' });
+    s.prepare?.(folder);
+    if (s.restore !== false) execFileSync('dotnet', ['restore', 'Demo.slnx'], { cwd: folder, stdio: 'ignore' });
   }
   const app = await start(folder);
   const t = Date.now();

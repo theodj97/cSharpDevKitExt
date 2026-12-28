@@ -1,8 +1,9 @@
 // Finds test methods in C# source without building. Pure; unit tested.
 export interface SourceTest { namespace: string; classes: string[]; method: string; line: number; theory: boolean }
 
-const TEST = /^(Fact|Theory|Test|TestCase|TestCaseSource|TestMethod|DataTestMethod|SkippableFact|SkippableTheory)(Attribute)?$/;
-const THEORY = /^(Theory|TestCase|TestCaseSource|DataTestMethod|DataRow|DynamicData|SkippableTheory)(Attribute)?$/;
+// Projects often derive their own attributes ("LinuxFact", "StaTheory"), so those two endings count.
+const TEST = /^(\w*Fact|\w*Theory|Test|TestCase|TestCaseSource|\w*TestMethod)(Attribute)?$/;
+const THEORY = /^(\w*Theory|TestCase|TestCaseSource|DataTestMethod|DataRow|DynamicData|SkippableTheory)(Attribute)?$/;
 
 /** Blanks comments and string contents, keeping every line break so positions stay right. */
 export function strip(src: string): string {

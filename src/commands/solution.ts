@@ -83,6 +83,9 @@ export function registerSolutionCommands(ws: Workspace, tree: SolutionTree, view
   }
 
   async function newProject(arg?: unknown) {
+    await ws.initialize();
+    // Better to say it before creating anything than to leave a project out of the solution.
+    if (ws.solution?.file.endsWith('.slnf')) return void vscode.window.showWarningMessage(t('A solution filter (.slnf) is read only here. Open its solution to change it.'));
     const list = await progress(t('Reading project templates'), () => templates('project'));
     const pick = await vscode.window.showQuickPick(
       list.map((x) => ({ label: x.name, description: x.shortName, detail: x.tags, template: x })),
