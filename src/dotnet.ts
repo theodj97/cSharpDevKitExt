@@ -39,6 +39,14 @@ export function killTree(child: ChildProcess) {
   }
 }
 
+const live = new Set<ChildProcess>();
+/** Children run in their own process group, so they outlive the window unless it takes them along. */
+export function track(child: ChildProcess) {
+  live.add(child);
+  child.on('close', () => live.delete(child));
+}
+export function killAll() { live.forEach(killTree); }
+
 export interface RunOptions {
   cwd?: string;
   env?: Record<string, string>;
@@ -58,6 +66,7 @@ export function run(args: string[], o: RunOptions = {}): Promise<Result> {
       env: { ...process.env, ...dotnetEnv(o.env) },
       detached: process.platform !== 'win32',
     });
+    track(child);
     let stdout = '', stderr = '';
     const timer = o.timeoutMs ? setTimeout(() => killTree(child), o.timeoutMs) : undefined;
     const sub = o.token?.onCancellationRequested(() => killTree(child));

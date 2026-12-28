@@ -1,0 +1,201 @@
+mutate --all
+2 of 20 properties measured in 2 runs. Properties with the same command, the same covered code and the same level are one run.
+17 waived properties have no code to measure.
+1 property was not measured. Each is listed below with the reason.
+
+From the weakest check to the strongest.
+score  killed  survived  planted  properties
+  42%      71        98      169  edits
+70.4%     138        58      196  parsing
+
+run 1 of 2. 1 property: edits
+$ node --test --import tsx verify/check-edits.ts
+mutate edits
+files src/edits.ts, src/solution.ts
+planted 169 edits, every one this command can make here.
+killed    71. The check failed on a planted defect.
+survived  98. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     71 of 169 caught of the defects that ran, 42%.
+
+survivors. Each is a defect the check did not notice.
+  src/edits.ts:3  word: 'add' becomes 'remove'
+  src/edits.ts:4  word: 'remove' becomes 'add'
+  src/edits.ts:7  word: 'add' becomes 'sln'
+  src/edits.ts:7  word: 'add' becomes 'remove'
+  src/edits.ts:7  word: 'add' becomes 'reference'
+  src/edits.ts:7  word: 'add' becomes 'package'
+  src/edits.ts:7  word: 'add' becomes '--version'
+  src/edits.ts:7  word: 'package' becomes 'sln'
+  src/edits.ts:7  word: 'package' becomes 'add'
+  src/edits.ts:7  word: 'package' becomes 'remove'
+  src/edits.ts:7  word: 'package' becomes 'reference'
+  src/edits.ts:7  word: 'package' becomes '--version'
+  src/edits.ts:7  word: '--version' becomes 'sln'
+  src/edits.ts:7  word: '--version' becomes 'add'
+  src/edits.ts:7  word: '--version' becomes 'remove'
+  src/edits.ts:7  word: '--version' becomes 'reference'
+  src/edits.ts:7  word: '--version' becomes 'package'
+  src/edits.ts:8  word: 'remove' becomes 'sln'
+  src/edits.ts:8  word: 'remove' becomes 'add'
+  src/edits.ts:8  word: 'remove' becomes 'reference'
+  src/edits.ts:8  word: 'remove' becomes 'package'
+  src/edits.ts:8  word: 'remove' becomes '--version'
+  src/edits.ts:8  word: 'package' becomes 'sln'
+  src/edits.ts:8  word: 'package' becomes 'add'
+  src/edits.ts:8  word: 'package' becomes 'remove'
+  src/edits.ts:8  word: 'package' becomes 'reference'
+  src/edits.ts:8  word: 'package' becomes '--version'
+  src/edits.ts:11  compare: === becomes !==
+  src/solution.ts:25  number: 2 becomes 3
+  src/solution.ts:25  number: 1 becomes 0
+  src/solution.ts:25  word: '2150E333-8FDC-42A3-9474-1A3956D46DE8' becomes 'fast-xml-parser'
+  src/solution.ts:25  word: '2150E333-8FDC-42A3-9474-1A3956D46DE8' becomes 'Project'
+  src/solution.ts:25  word: '2150E333-8FDC-42A3-9474-1A3956D46DE8' becomes 'Folder'
+  src/solution.ts:25  word: '2150E333-8FDC-42A3-9474-1A3956D46DE8' becomes 'BuildType'
+  src/solution.ts:25  word: '2150E333-8FDC-42A3-9474-1A3956D46DE8' becomes 'File'
+  src/solution.ts:25  word: '2150E333-8FDC-42A3-9474-1A3956D46DE8' becomes 'Debug'
+  src/solution.ts:29  number: 1 becomes 0
+  src/solution.ts:29  number: 1 becomes 0
+  src/solution.ts:32  number: 0 becomes 1
+  src/solution.ts:32  logic: && becomes ||
+  src/solution.ts:32  compare: < becomes <=
+  src/solution.ts:32  number: 50 becomes 51
+  src/solution.ts:37  number: 1 becomes 0
+  src/solution.ts:37  number: 1 becomes 0
+  src/solution.ts:40  number: 2 becomes 3
+  src/solution.ts:40  number: 1 becomes 0
+  src/solution.ts:40  number: 1 becomes 0
+  src/solution.ts:43  condition: e.isFolder becomes false
+  src/solution.ts:44  condition: PROJECT.test(e.rel) becomes true
+  src/solution.ts:50  word: 'Folder' becomes 'fast-xml-parser'
+  src/solution.ts:50  word: 'Folder' becomes '2150E333-8FDC-42A3-9474-1A3956D46DE8'
+  src/solution.ts:50  word: 'Folder' becomes 'Project'
+  src/solution.ts:50  word: 'Folder' becomes 'BuildType'
+  src/solution.ts:50  word: 'Folder' becomes 'File'
+  src/solution.ts:50  word: 'Folder' becomes 'Debug'
+  src/solution.ts:50  word: 'BuildType' becomes 'fast-xml-parser'
+  src/solution.ts:50  word: 'BuildType' becomes '2150E333-8FDC-42A3-9474-1A3956D46DE8'
+  src/solution.ts:50  word: 'BuildType' becomes 'Project'
+  src/solution.ts:50  word: 'BuildType' becomes 'Folder'
+  src/solution.ts:50  word: 'BuildType' becomes 'File'
+  src/solution.ts:50  word: 'BuildType' becomes 'Debug'
+  src/solution.ts:50  word: 'File' becomes 'fast-xml-parser'
+  src/solution.ts:50  word: 'File' becomes '2150E333-8FDC-42A3-9474-1A3956D46DE8'
+  src/solution.ts:50  word: 'File' becomes 'Project'
+  src/solution.ts:50  word: 'File' becomes 'Folder'
+  src/solution.ts:50  word: 'File' becomes 'BuildType'
+  src/solution.ts:50  word: 'File' becomes 'Debug'
+  src/solution.ts:51  condition: xml.Solution === undefined becomes false
+  src/solution.ts:51  throw: delete throw new Error('Not a .slnx file: no <Solution> element');
+  src/solution.ts:55  condition: p.Path && PROJECT.test(p.Path) becomes true
+  src/solution.ts:55  operand: delete p.Path &&
+  src/solution.ts:55  operand: delete && PROJECT.test(p.Path)
+  src/solution.ts:55  logic: && becomes ||
+  src/solution.ts:61  number: 1 becomes 0
+  src/solution.ts:61  compare: <= becomes <
+  src/solution.ts:62  number: 0 becomes 1
+  src/solution.ts:63  condition: !out.folders.includes(p) becomes true
+  src/solution.ts:63  condition: !out.folders.includes(p) becomes false
+  src/solution.ts:66  condition: item.Path becomes true
+  src/solution.ts:66  condition: item.Path becomes false
+  src/solution.ts:73  condition: !s.configurations.length becomes true
+  src/solution.ts:73  condition: !s.configurations.length becomes false
+  src/solution.ts:73  word: 'Debug' becomes 'fast-xml-parser'
+  src/solution.ts:73  word: 'Debug' becomes '2150E333-8FDC-42A3-9474-1A3956D46DE8'
+  src/solution.ts:73  word: 'Debug' becomes 'Project'
+  src/solution.ts:73  word: 'Debug' becomes 'Folder'
+  src/solution.ts:73  word: 'Debug' becomes 'BuildType'
+  src/solution.ts:73  word: 'Debug' becomes 'File'
+  src/solution.ts:73  word: 'Release' becomes 'fast-xml-parser'
+  src/solution.ts:73  word: 'Release' becomes '2150E333-8FDC-42A3-9474-1A3956D46DE8'
+  src/solution.ts:73  word: 'Release' becomes 'Project'
+  src/solution.ts:73  word: 'Release' becomes 'Folder'
+  src/solution.ts:73  word: 'Release' becomes 'BuildType'
+  src/solution.ts:73  word: 'Release' becomes 'File'
+  src/solution.ts:80  condition: /\.slnf$/i.test(file) becomes false
+  src/solution.ts:85  compare: === becomes !==
+  src/solution.ts:85  logic: || becomes &&
+  src/solution.ts:85  arithmetic: + becomes -
+
+run 2 of 2. 1 property: parsing
+$ node --test --import tsx test/unit/pure.test.ts
+mutate parsing
+files src/launch.ts, src/msbuildContext.ts, src/nugetParse.ts, src/text.ts
+planted 196 edits, every one this command can make here.
+killed    138. The check failed on a planted defect.
+survived  58. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     138 of 196 caught of the defects that ran, 70.4%.
+
+survivors. Each is a defect the check did not notice.
+  src/launch.ts:42  condition: p.applicationUrl becomes true
+  src/msbuildContext.ts:2  word: 'element' becomes 'packageName'
+  src/msbuildContext.ts:2  word: 'element' becomes 'packageVersion'
+  src/msbuildContext.ts:2  word: 'element' becomes 'Include'
+  src/msbuildContext.ts:2  word: 'element' becomes 'Update'
+  src/msbuildContext.ts:2  word: 'element' becomes 'ItemGroup'
+  src/msbuildContext.ts:2  word: 'packageName' becomes 'element'
+  src/msbuildContext.ts:2  word: 'packageName' becomes 'packageVersion'
+  src/msbuildContext.ts:2  word: 'packageName' becomes 'Include'
+  src/msbuildContext.ts:2  word: 'packageName' becomes 'Update'
+  src/msbuildContext.ts:2  word: 'packageName' becomes 'ItemGroup'
+  src/msbuildContext.ts:2  word: 'packageVersion' becomes 'element'
+  src/msbuildContext.ts:2  word: 'packageVersion' becomes 'packageName'
+  src/msbuildContext.ts:2  word: 'packageVersion' becomes 'Include'
+  src/msbuildContext.ts:2  word: 'packageVersion' becomes 'Update'
+  src/msbuildContext.ts:2  word: 'packageVersion' becomes 'ItemGroup'
+  src/msbuildContext.ts:9  operand: delete || attribute === 'Update'
+  src/msbuildContext.ts:9  word: 'Update' becomes 'element'
+  src/msbuildContext.ts:9  word: 'Update' becomes 'packageName'
+  src/msbuildContext.ts:9  word: 'Update' becomes 'packageVersion'
+  src/msbuildContext.ts:9  word: 'Update' becomes 'Include'
+  src/msbuildContext.ts:9  word: 'Update' becomes 'ItemGroup'
+  src/msbuildContext.ts:11  word: 'packageVersion' becomes 'element'
+  src/msbuildContext.ts:11  word: 'packageVersion' becomes 'packageName'
+  src/msbuildContext.ts:11  word: 'packageVersion' becomes 'Include'
+  src/msbuildContext.ts:11  word: 'packageVersion' becomes 'Update'
+  src/msbuildContext.ts:11  word: 'packageVersion' becomes 'ItemGroup'
+  src/msbuildContext.ts:11  word: 'ItemGroup' becomes 'element'
+  src/msbuildContext.ts:11  word: 'ItemGroup' becomes 'packageName'
+  src/msbuildContext.ts:11  word: 'ItemGroup' becomes 'packageVersion'
+  src/msbuildContext.ts:11  word: 'ItemGroup' becomes 'Include'
+  src/msbuildContext.ts:11  word: 'ItemGroup' becomes 'Update'
+  src/msbuildContext.ts:16  number: 0 becomes 1
+  src/msbuildContext.ts:18  condition: !m[3] becomes true
+  src/msbuildContext.ts:18  number: 3 becomes 4
+  src/nugetParse.ts:33  word: '-' becomes 'Error'
+  src/nugetParse.ts:33  word: '-' becomes 'en'
+  src/nugetParse.ts:35  compare: < becomes <=
+  src/nugetParse.ts:35  number: 4 becomes 5
+  src/nugetParse.ts:35  number: 0 becomes 1
+  src/nugetParse.ts:35  arithmetic: - becomes +
+  src/nugetParse.ts:35  number: 0 becomes 1
+  src/nugetParse.ts:36  condition: !x.pre || !y.pre becomes true
+  src/nugetParse.ts:36  number: 1 becomes 0
+  src/nugetParse.ts:36  number: 0 becomes 1
+  src/nugetParse.ts:37  word: 'en' becomes 'Error'
+  src/nugetParse.ts:37  boolean: true becomes false
+  src/text.ts:9  condition: dashes < 0 becomes false
+  src/text.ts:9  compare: < becomes <=
+  src/text.ts:9  number: 0 becomes 1
+  src/text.ts:14  condition: !l.trim() becomes false
+  src/text.ts:16  condition: name && shortName becomes true
+  src/text.ts:16  operand: delete name &&
+  src/text.ts:16  operand: delete && shortName
+  src/text.ts:16  logic: && becomes ||
+  src/text.ts:16  compare: > becomes >=
+  src/text.ts:33  compare: < becomes <=
+  src/text.ts:33  number: 0 becomes 1
+
+next. Read the survivors, the weakest check first. For each one that is a gap in the check, add a case that fails with that defect in, then run this again. --min <percent> makes a score under it exit 1.
+
+not measured
+  results. results covers no JavaScript or TypeScript code outside tests and verify/, which are the files this command edits on its own. Name a covered file with --file, or write the edits yourself and pass them with --edits <file>
+
+A property with no code to edit is measured on its own: 100x verify mutate <property> --edits <file>. --all takes no --edits and no --file.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.

@@ -10,7 +10,7 @@ import { registerNuGetCommands } from './commands/nuget';
 import { registerMiscCommands } from './commands/misc';
 import { Tests } from './tests/controller';
 import { registerMsbuildLanguage } from './msbuildLang';
-import { log, run, trace } from './dotnet';
+import { log, run, trace, killAll } from './dotnet';
 
 export async function activate(context: vscode.ExtensionContext) {
   const ws = new Workspace(context);
@@ -109,4 +109,4 @@ function trackActiveEditor(ws: Workspace) {
   ws.context.subscriptions.push(vscode.window.onDidChangeActiveTextEditor(update), ws.onDidChange(update));
 }
 
-export function deactivate() {}
+export function deactivate() { killAll(); }

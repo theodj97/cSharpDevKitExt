@@ -1,15 +1,15 @@
 # made by 100x verify mutate
 # command: node --test --import tsx test/unit/pure.test.ts
-# defect: src/launch.ts:6 compare: > becomes >=
+# defect: src/launch.ts:6 compare: < becomes <=
 # exit: 1
-# digest: 56716da38a819a42
-FAIL  parsing. a planted defect made the check fail at src/launch.ts:6: compare: > becomes >= (exit 1)
+# digest: 2f5497d45d272c66
+FAIL  parsing. a planted defect made the check fail at src/launch.ts:6: compare: < becomes <= (exit 1)
 node:internal/modules/run_main:107
     triggerUncaughtException(
     ^
 
 Error: Transform failed with 1 error:
-<project>/src/launch.ts:6:29: ERROR: Unexpected "="
+<project>/src/launch.ts:6:14: ERROR: Unexpected "="
     at failureErrorWithLog (<project>/node_modules/esbuild/lib/main.js:1752:15)
     at <project>/node_modules/esbuild/lib/main.js:1019:50
     at responseCallbacks.<computed> (<project>/node_modules/esbuild/lib/main.js:886:9)
@@ -24,7 +24,7 @@ Error: Transform failed with 1 error:
 }
 
 Node.js v24.22.0
-✖ test/unit/pure.test.ts (124.908871ms)
+✖ test/unit/pure.test.ts (144.806106ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 0
@@ -32,10 +32,10 @@ Node.js v24.22.0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 130.751176
+ℹ duration_ms 150.798764
 
 ✖ failing tests:
 
 test at test/unit/pure.test.ts:1:1
-✖ test/unit/pure.test.ts (124.908871ms)
+✖ test/unit/pure.test.ts (144.806106ms)
   'test failed'

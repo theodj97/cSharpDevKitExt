@@ -1,19 +1,111 @@
 $ node --test --import tsx verify/check-edits.ts
 mutate edits
-files src/edits.ts
-planted 16 of 66 possible edits (sampled, seed 1, at most 16).
-killed    10. The check failed on a planted defect.
-survived  6. The check passed with the defect in place.
+files src/edits.ts, src/solution.ts
+planted 169 edits, every one this command can make here.
+killed    71. The check failed on a planted defect.
+survived  98. The check passed with the defect in place.
 invalid   0. The edit left code that does not parse, so it was not run.
-score     10 of 16 caught of the defects that ran, 62.5%.
+score     71 of 169 caught of the defects that ran, 42%.
 
 survivors. Each is a defect the check did not notice.
+  src/edits.ts:3  word: 'add' becomes 'remove'
+  src/edits.ts:4  word: 'remove' becomes 'add'
+  src/edits.ts:7  word: 'add' becomes 'sln'
+  src/edits.ts:7  word: 'add' becomes 'remove'
+  src/edits.ts:7  word: 'add' becomes 'reference'
   src/edits.ts:7  word: 'add' becomes 'package'
+  src/edits.ts:7  word: 'add' becomes '--version'
   src/edits.ts:7  word: 'package' becomes 'sln'
   src/edits.ts:7  word: 'package' becomes 'add'
+  src/edits.ts:7  word: 'package' becomes 'remove'
+  src/edits.ts:7  word: 'package' becomes 'reference'
+  src/edits.ts:7  word: 'package' becomes '--version'
+  src/edits.ts:7  word: '--version' becomes 'sln'
+  src/edits.ts:7  word: '--version' becomes 'add'
+  src/edits.ts:7  word: '--version' becomes 'remove'
+  src/edits.ts:7  word: '--version' becomes 'reference'
   src/edits.ts:7  word: '--version' becomes 'package'
+  src/edits.ts:8  word: 'remove' becomes 'sln'
+  src/edits.ts:8  word: 'remove' becomes 'add'
+  src/edits.ts:8  word: 'remove' becomes 'reference'
   src/edits.ts:8  word: 'remove' becomes 'package'
+  src/edits.ts:8  word: 'remove' becomes '--version'
+  src/edits.ts:8  word: 'package' becomes 'sln'
+  src/edits.ts:8  word: 'package' becomes 'add'
   src/edits.ts:8  word: 'package' becomes 'remove'
+  src/edits.ts:8  word: 'package' becomes 'reference'
+  src/edits.ts:8  word: 'package' becomes '--version'
+  src/edits.ts:11  compare: === becomes !==
+  src/solution.ts:25  number: 2 becomes 3
+  src/solution.ts:25  number: 1 becomes 0
+  src/solution.ts:25  word: '2150E333-8FDC-42A3-9474-1A3956D46DE8' becomes 'fast-xml-parser'
+  src/solution.ts:25  word: '2150E333-8FDC-42A3-9474-1A3956D46DE8' becomes 'Project'
+  src/solution.ts:25  word: '2150E333-8FDC-42A3-9474-1A3956D46DE8' becomes 'Folder'
+  src/solution.ts:25  word: '2150E333-8FDC-42A3-9474-1A3956D46DE8' becomes 'BuildType'
+  src/solution.ts:25  word: '2150E333-8FDC-42A3-9474-1A3956D46DE8' becomes 'File'
+  src/solution.ts:25  word: '2150E333-8FDC-42A3-9474-1A3956D46DE8' becomes 'Debug'
+  src/solution.ts:29  number: 1 becomes 0
+  src/solution.ts:29  number: 1 becomes 0
+  src/solution.ts:32  number: 0 becomes 1
+  src/solution.ts:32  logic: && becomes ||
+  src/solution.ts:32  compare: < becomes <=
+  src/solution.ts:32  number: 50 becomes 51
+  src/solution.ts:37  number: 1 becomes 0
+  src/solution.ts:37  number: 1 becomes 0
+  src/solution.ts:40  number: 2 becomes 3
+  src/solution.ts:40  number: 1 becomes 0
+  src/solution.ts:40  number: 1 becomes 0
+  src/solution.ts:43  condition: e.isFolder becomes false
+  src/solution.ts:44  condition: PROJECT.test(e.rel) becomes true
+  src/solution.ts:50  word: 'Folder' becomes 'fast-xml-parser'
+  src/solution.ts:50  word: 'Folder' becomes '2150E333-8FDC-42A3-9474-1A3956D46DE8'
+  src/solution.ts:50  word: 'Folder' becomes 'Project'
+  src/solution.ts:50  word: 'Folder' becomes 'BuildType'
+  src/solution.ts:50  word: 'Folder' becomes 'File'
+  src/solution.ts:50  word: 'Folder' becomes 'Debug'
+  src/solution.ts:50  word: 'BuildType' becomes 'fast-xml-parser'
+  src/solution.ts:50  word: 'BuildType' becomes '2150E333-8FDC-42A3-9474-1A3956D46DE8'
+  src/solution.ts:50  word: 'BuildType' becomes 'Project'
+  src/solution.ts:50  word: 'BuildType' becomes 'Folder'
+  src/solution.ts:50  word: 'BuildType' becomes 'File'
+  src/solution.ts:50  word: 'BuildType' becomes 'Debug'
+  src/solution.ts:50  word: 'File' becomes 'fast-xml-parser'
+  src/solution.ts:50  word: 'File' becomes '2150E333-8FDC-42A3-9474-1A3956D46DE8'
+  src/solution.ts:50  word: 'File' becomes 'Project'
+  src/solution.ts:50  word: 'File' becomes 'Folder'
+  src/solution.ts:50  word: 'File' becomes 'BuildType'
+  src/solution.ts:50  word: 'File' becomes 'Debug'
+  src/solution.ts:51  condition: xml.Solution === undefined becomes false
+  src/solution.ts:51  throw: delete throw new Error('Not a .slnx file: no <Solution> element');
+  src/solution.ts:55  condition: p.Path && PROJECT.test(p.Path) becomes true
+  src/solution.ts:55  operand: delete p.Path &&
+  src/solution.ts:55  operand: delete && PROJECT.test(p.Path)
+  src/solution.ts:55  logic: && becomes ||
+  src/solution.ts:61  number: 1 becomes 0
+  src/solution.ts:61  compare: <= becomes <
+  src/solution.ts:62  number: 0 becomes 1
+  src/solution.ts:63  condition: !out.folders.includes(p) becomes true
+  src/solution.ts:63  condition: !out.folders.includes(p) becomes false
+  src/solution.ts:66  condition: item.Path becomes true
+  src/solution.ts:66  condition: item.Path becomes false
+  src/solution.ts:73  condition: !s.configurations.length becomes true
+  src/solution.ts:73  condition: !s.configurations.length becomes false
+  src/solution.ts:73  word: 'Debug' becomes 'fast-xml-parser'
+  src/solution.ts:73  word: 'Debug' becomes '2150E333-8FDC-42A3-9474-1A3956D46DE8'
+  src/solution.ts:73  word: 'Debug' becomes 'Project'
+  src/solution.ts:73  word: 'Debug' becomes 'Folder'
+  src/solution.ts:73  word: 'Debug' becomes 'BuildType'
+  src/solution.ts:73  word: 'Debug' becomes 'File'
+  src/solution.ts:73  word: 'Release' becomes 'fast-xml-parser'
+  src/solution.ts:73  word: 'Release' becomes '2150E333-8FDC-42A3-9474-1A3956D46DE8'
+  src/solution.ts:73  word: 'Release' becomes 'Project'
+  src/solution.ts:73  word: 'Release' becomes 'Folder'
+  src/solution.ts:73  word: 'Release' becomes 'BuildType'
+  src/solution.ts:73  word: 'Release' becomes 'File'
+  src/solution.ts:80  condition: /\.slnf$/i.test(file) becomes false
+  src/solution.ts:85  compare: === becomes !==
+  src/solution.ts:85  logic: || becomes &&
+  src/solution.ts:85  arithmetic: + becomes -
 
 next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
 
@@ -23,19 +115,172 @@ Edits are single and come from a fixed list, so a defect that needs two is not m
 The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
 
 every defect
+  killed    src/edits.ts:3  word: 'sln' becomes 'add'. exit 1
+  killed    src/edits.ts:3  word: 'sln' becomes 'remove'. exit 1
+  killed    src/edits.ts:3  word: 'sln' becomes 'reference'. exit 1
+  killed    src/edits.ts:3  word: 'sln' becomes 'package'. exit 1
+  killed    src/edits.ts:3  word: 'sln' becomes '--version'. exit 1
+  killed    src/edits.ts:3  word: 'add' becomes 'sln'. exit 1
+  survived  src/edits.ts:3  word: 'add' becomes 'remove'
+  killed    src/edits.ts:3  word: 'add' becomes 'reference'. exit 1
+  killed    src/edits.ts:3  word: 'add' becomes 'package'. exit 1
   killed    src/edits.ts:3  word: 'add' becomes '--version'. exit 1
+  killed    src/edits.ts:4  word: 'sln' becomes 'add'. exit 1
+  killed    src/edits.ts:4  word: 'sln' becomes 'remove'. exit 1
+  killed    src/edits.ts:4  word: 'sln' becomes 'reference'. exit 1
+  killed    src/edits.ts:4  word: 'sln' becomes 'package'. exit 1
+  killed    src/edits.ts:4  word: 'sln' becomes '--version'. exit 1
   killed    src/edits.ts:4  word: 'remove' becomes 'sln'. exit 1
+  survived  src/edits.ts:4  word: 'remove' becomes 'add'
+  killed    src/edits.ts:4  word: 'remove' becomes 'reference'. exit 1
+  killed    src/edits.ts:4  word: 'remove' becomes 'package'. exit 1
   killed    src/edits.ts:4  word: 'remove' becomes '--version'. exit 1
+  killed    src/edits.ts:5  word: 'add' becomes 'sln'. exit 1
+  killed    src/edits.ts:5  word: 'add' becomes 'remove'. exit 1
   killed    src/edits.ts:5  word: 'add' becomes 'reference'. exit 1
   killed    src/edits.ts:5  word: 'add' becomes 'package'. exit 1
+  killed    src/edits.ts:5  word: 'add' becomes '--version'. exit 1
+  killed    src/edits.ts:5  word: 'reference' becomes 'sln'. exit 1
+  killed    src/edits.ts:5  word: 'reference' becomes 'add'. exit 1
+  killed    src/edits.ts:5  word: 'reference' becomes 'remove'. exit 1
   killed    src/edits.ts:5  word: 'reference' becomes 'package'. exit 1
   killed    src/edits.ts:5  word: 'reference' becomes '--version'. exit 1
+  killed    src/edits.ts:6  word: 'remove' becomes 'sln'. exit 1
   killed    src/edits.ts:6  word: 'remove' becomes 'add'. exit 1
+  killed    src/edits.ts:6  word: 'remove' becomes 'reference'. exit 1
+  killed    src/edits.ts:6  word: 'remove' becomes 'package'. exit 1
+  killed    src/edits.ts:6  word: 'remove' becomes '--version'. exit 1
   killed    src/edits.ts:6  word: 'reference' becomes 'sln'. exit 1
+  killed    src/edits.ts:6  word: 'reference' becomes 'add'. exit 1
   killed    src/edits.ts:6  word: 'reference' becomes 'remove'. exit 1
+  killed    src/edits.ts:6  word: 'reference' becomes 'package'. exit 1
+  killed    src/edits.ts:6  word: 'reference' becomes '--version'. exit 1
+  survived  src/edits.ts:7  word: 'add' becomes 'sln'
+  survived  src/edits.ts:7  word: 'add' becomes 'remove'
+  survived  src/edits.ts:7  word: 'add' becomes 'reference'
   survived  src/edits.ts:7  word: 'add' becomes 'package'
+  survived  src/edits.ts:7  word: 'add' becomes '--version'
   survived  src/edits.ts:7  word: 'package' becomes 'sln'
   survived  src/edits.ts:7  word: 'package' becomes 'add'
+  survived  src/edits.ts:7  word: 'package' becomes 'remove'
+  survived  src/edits.ts:7  word: 'package' becomes 'reference'
+  survived  src/edits.ts:7  word: 'package' becomes '--version'
+  survived  src/edits.ts:7  word: '--version' becomes 'sln'
+  survived  src/edits.ts:7  word: '--version' becomes 'add'
+  survived  src/edits.ts:7  word: '--version' becomes 'remove'
+  survived  src/edits.ts:7  word: '--version' becomes 'reference'
   survived  src/edits.ts:7  word: '--version' becomes 'package'
+  survived  src/edits.ts:8  word: 'remove' becomes 'sln'
+  survived  src/edits.ts:8  word: 'remove' becomes 'add'
+  survived  src/edits.ts:8  word: 'remove' becomes 'reference'
   survived  src/edits.ts:8  word: 'remove' becomes 'package'
+  survived  src/edits.ts:8  word: 'remove' becomes '--version'
+  survived  src/edits.ts:8  word: 'package' becomes 'sln'
+  survived  src/edits.ts:8  word: 'package' becomes 'add'
   survived  src/edits.ts:8  word: 'package' becomes 'remove'
+  survived  src/edits.ts:8  word: 'package' becomes 'reference'
+  survived  src/edits.ts:8  word: 'package' becomes '--version'
+  survived  src/edits.ts:11  compare: === becomes !==
+  killed    src/solution.ts:22  compare: < becomes <=. exit 1
+  killed    src/solution.ts:22  compare: > becomes >=. exit 1
+  killed    src/solution.ts:25  number: 4 becomes 5. exit 1
+  survived  src/solution.ts:25  number: 2 becomes 3
+  killed    src/solution.ts:25  number: 3 becomes 4. exit 1
+  survived  src/solution.ts:25  number: 1 becomes 0
+  killed    src/solution.ts:25  compare: === becomes !==. exit 1
+  survived  src/solution.ts:25  word: '2150E333-8FDC-42A3-9474-1A3956D46DE8' becomes 'fast-xml-parser'
+  survived  src/solution.ts:25  word: '2150E333-8FDC-42A3-9474-1A3956D46DE8' becomes 'Project'
+  survived  src/solution.ts:25  word: '2150E333-8FDC-42A3-9474-1A3956D46DE8' becomes 'Folder'
+  survived  src/solution.ts:25  word: '2150E333-8FDC-42A3-9474-1A3956D46DE8' becomes 'BuildType'
+  survived  src/solution.ts:25  word: '2150E333-8FDC-42A3-9474-1A3956D46DE8' becomes 'File'
+  survived  src/solution.ts:25  word: '2150E333-8FDC-42A3-9474-1A3956D46DE8' becomes 'Debug'
+  killed    src/solution.ts:27  compare: < becomes <=. exit 1
+  killed    src/solution.ts:27  compare: > becomes >=. exit 1
+  survived  src/solution.ts:29  number: 1 becomes 0
+  survived  src/solution.ts:29  number: 1 becomes 0
+  killed    src/solution.ts:29  number: 2 becomes 3. exit 1
+  survived  src/solution.ts:32  number: 0 becomes 1
+  survived  src/solution.ts:32  logic: && becomes ||
+  killed    src/solution.ts:32  logic: && becomes ||. exit 1
+  survived  src/solution.ts:32  compare: < becomes <=
+  survived  src/solution.ts:32  number: 50 becomes 51
+  killed    src/solution.ts:35  compare: < becomes <=. exit 1
+  killed    src/solution.ts:35  compare: > becomes >=. exit 1
+  survived  src/solution.ts:37  number: 1 becomes 0
+  survived  src/solution.ts:37  number: 1 becomes 0
+  survived  src/solution.ts:40  number: 2 becomes 3
+  survived  src/solution.ts:40  number: 1 becomes 0
+  survived  src/solution.ts:40  number: 1 becomes 0
+  killed    src/solution.ts:43  condition: e.isFolder becomes true. exit 1
+  survived  src/solution.ts:43  condition: e.isFolder becomes false
+  survived  src/solution.ts:44  condition: PROJECT.test(e.rel) becomes true
+  killed    src/solution.ts:44  condition: PROJECT.test(e.rel) becomes false. exit 1
+  killed    src/solution.ts:50  boolean: false becomes true. exit 1
+  killed    src/solution.ts:50  word: 'Project' becomes 'fast-xml-parser'. exit 1
+  killed    src/solution.ts:50  word: 'Project' becomes '2150E333-8FDC-42A3-9474-1A3956D46DE8'. exit 1
+  killed    src/solution.ts:50  word: 'Project' becomes 'Folder'. exit 1
+  killed    src/solution.ts:50  word: 'Project' becomes 'BuildType'. exit 1
+  killed    src/solution.ts:50  word: 'Project' becomes 'File'. exit 1
+  killed    src/solution.ts:50  word: 'Project' becomes 'Debug'. exit 1
+  survived  src/solution.ts:50  word: 'Folder' becomes 'fast-xml-parser'
+  survived  src/solution.ts:50  word: 'Folder' becomes '2150E333-8FDC-42A3-9474-1A3956D46DE8'
+  survived  src/solution.ts:50  word: 'Folder' becomes 'Project'
+  survived  src/solution.ts:50  word: 'Folder' becomes 'BuildType'
+  survived  src/solution.ts:50  word: 'Folder' becomes 'File'
+  survived  src/solution.ts:50  word: 'Folder' becomes 'Debug'
+  survived  src/solution.ts:50  word: 'BuildType' becomes 'fast-xml-parser'
+  survived  src/solution.ts:50  word: 'BuildType' becomes '2150E333-8FDC-42A3-9474-1A3956D46DE8'
+  survived  src/solution.ts:50  word: 'BuildType' becomes 'Project'
+  survived  src/solution.ts:50  word: 'BuildType' becomes 'Folder'
+  survived  src/solution.ts:50  word: 'BuildType' becomes 'File'
+  survived  src/solution.ts:50  word: 'BuildType' becomes 'Debug'
+  survived  src/solution.ts:50  word: 'File' becomes 'fast-xml-parser'
+  survived  src/solution.ts:50  word: 'File' becomes '2150E333-8FDC-42A3-9474-1A3956D46DE8'
+  survived  src/solution.ts:50  word: 'File' becomes 'Project'
+  survived  src/solution.ts:50  word: 'File' becomes 'Folder'
+  survived  src/solution.ts:50  word: 'File' becomes 'BuildType'
+  survived  src/solution.ts:50  word: 'File' becomes 'Debug'
+  killed    src/solution.ts:51  condition: xml.Solution === undefined becomes true. exit 1
+  survived  src/solution.ts:51  condition: xml.Solution === undefined becomes false
+  killed    src/solution.ts:51  compare: === becomes !==. exit 1
+  survived  src/solution.ts:51  throw: delete throw new Error('Not a .slnx file: no <Solution> element');
+  killed    src/solution.ts:52  logic: || becomes &&. exit 1
+  survived  src/solution.ts:55  condition: p.Path && PROJECT.test(p.Path) becomes true
+  killed    src/solution.ts:55  condition: p.Path && PROJECT.test(p.Path) becomes false. exit 1
+  survived  src/solution.ts:55  operand: delete p.Path &&
+  survived  src/solution.ts:55  operand: delete && PROJECT.test(p.Path)
+  survived  src/solution.ts:55  logic: && becomes ||
+  survived  src/solution.ts:61  number: 1 becomes 0
+  survived  src/solution.ts:61  compare: <= becomes <
+  survived  src/solution.ts:62  number: 0 becomes 1
+  survived  src/solution.ts:63  condition: !out.folders.includes(p) becomes true
+  survived  src/solution.ts:63  condition: !out.folders.includes(p) becomes false
+  survived  src/solution.ts:66  condition: item.Path becomes true
+  survived  src/solution.ts:66  condition: item.Path becomes false
+  survived  src/solution.ts:73  condition: !s.configurations.length becomes true
+  survived  src/solution.ts:73  condition: !s.configurations.length becomes false
+  survived  src/solution.ts:73  word: 'Debug' becomes 'fast-xml-parser'
+  survived  src/solution.ts:73  word: 'Debug' becomes '2150E333-8FDC-42A3-9474-1A3956D46DE8'
+  survived  src/solution.ts:73  word: 'Debug' becomes 'Project'
+  survived  src/solution.ts:73  word: 'Debug' becomes 'Folder'
+  survived  src/solution.ts:73  word: 'Debug' becomes 'BuildType'
+  survived  src/solution.ts:73  word: 'Debug' becomes 'File'
+  survived  src/solution.ts:73  word: 'Release' becomes 'fast-xml-parser'
+  survived  src/solution.ts:73  word: 'Release' becomes '2150E333-8FDC-42A3-9474-1A3956D46DE8'
+  survived  src/solution.ts:73  word: 'Release' becomes 'Project'
+  survived  src/solution.ts:73  word: 'Release' becomes 'Folder'
+  survived  src/solution.ts:73  word: 'Release' becomes 'BuildType'
+  survived  src/solution.ts:73  word: 'Release' becomes 'File'
+  killed    src/solution.ts:77  word: 'utf8' becomes 'fast-xml-parser'. exit 1
+  killed    src/solution.ts:77  word: 'utf8' becomes '2150E333-8FDC-42A3-9474-1A3956D46DE8'. exit 1
+  killed    src/solution.ts:77  word: 'utf8' becomes 'Project'. exit 1
+  killed    src/solution.ts:77  word: 'utf8' becomes 'Folder'. exit 1
+  killed    src/solution.ts:77  word: 'utf8' becomes 'BuildType'. exit 1
+  killed    src/solution.ts:77  word: 'utf8' becomes 'File'. exit 1
+  killed    src/solution.ts:79  condition: /\.slnx$/i.test(file) becomes true. exit 1
+  killed    src/solution.ts:79  condition: /\.slnx$/i.test(file) becomes false. exit 1
+  killed    src/solution.ts:80  condition: /\.slnf$/i.test(file) becomes true. exit 1
+  survived  src/solution.ts:80  condition: /\.slnf$/i.test(file) becomes false
+  survived  src/solution.ts:85  compare: === becomes !==
+  survived  src/solution.ts:85  logic: || becomes &&
+  survived  src/solution.ts:85  arithmetic: + becomes -

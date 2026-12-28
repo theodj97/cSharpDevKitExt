@@ -1,14 +1,71 @@
 $ node --test --import tsx test/unit/pure.test.ts
 mutate parsing
-files src/launch.ts
-planted 40 of 43 possible edits (sampled, seed 1, at most 40).
-killed    39. The check failed on a planted defect.
-survived  1. The check passed with the defect in place.
+files src/launch.ts, src/msbuildContext.ts, src/nugetParse.ts, src/text.ts
+planted 196 edits, every one this command can make here.
+killed    138. The check failed on a planted defect.
+survived  58. The check passed with the defect in place.
 invalid   0. The edit left code that does not parse, so it was not run.
-score     39 of 40 caught of the defects that ran, 97.5%.
+score     138 of 196 caught of the defects that ran, 70.4%.
 
 survivors. Each is a defect the check did not notice.
   src/launch.ts:42  condition: p.applicationUrl becomes true
+  src/msbuildContext.ts:2  word: 'element' becomes 'packageName'
+  src/msbuildContext.ts:2  word: 'element' becomes 'packageVersion'
+  src/msbuildContext.ts:2  word: 'element' becomes 'Include'
+  src/msbuildContext.ts:2  word: 'element' becomes 'Update'
+  src/msbuildContext.ts:2  word: 'element' becomes 'ItemGroup'
+  src/msbuildContext.ts:2  word: 'packageName' becomes 'element'
+  src/msbuildContext.ts:2  word: 'packageName' becomes 'packageVersion'
+  src/msbuildContext.ts:2  word: 'packageName' becomes 'Include'
+  src/msbuildContext.ts:2  word: 'packageName' becomes 'Update'
+  src/msbuildContext.ts:2  word: 'packageName' becomes 'ItemGroup'
+  src/msbuildContext.ts:2  word: 'packageVersion' becomes 'element'
+  src/msbuildContext.ts:2  word: 'packageVersion' becomes 'packageName'
+  src/msbuildContext.ts:2  word: 'packageVersion' becomes 'Include'
+  src/msbuildContext.ts:2  word: 'packageVersion' becomes 'Update'
+  src/msbuildContext.ts:2  word: 'packageVersion' becomes 'ItemGroup'
+  src/msbuildContext.ts:9  operand: delete || attribute === 'Update'
+  src/msbuildContext.ts:9  word: 'Update' becomes 'element'
+  src/msbuildContext.ts:9  word: 'Update' becomes 'packageName'
+  src/msbuildContext.ts:9  word: 'Update' becomes 'packageVersion'
+  src/msbuildContext.ts:9  word: 'Update' becomes 'Include'
+  src/msbuildContext.ts:9  word: 'Update' becomes 'ItemGroup'
+  src/msbuildContext.ts:11  word: 'packageVersion' becomes 'element'
+  src/msbuildContext.ts:11  word: 'packageVersion' becomes 'packageName'
+  src/msbuildContext.ts:11  word: 'packageVersion' becomes 'Include'
+  src/msbuildContext.ts:11  word: 'packageVersion' becomes 'Update'
+  src/msbuildContext.ts:11  word: 'packageVersion' becomes 'ItemGroup'
+  src/msbuildContext.ts:11  word: 'ItemGroup' becomes 'element'
+  src/msbuildContext.ts:11  word: 'ItemGroup' becomes 'packageName'
+  src/msbuildContext.ts:11  word: 'ItemGroup' becomes 'packageVersion'
+  src/msbuildContext.ts:11  word: 'ItemGroup' becomes 'Include'
+  src/msbuildContext.ts:11  word: 'ItemGroup' becomes 'Update'
+  src/msbuildContext.ts:16  number: 0 becomes 1
+  src/msbuildContext.ts:18  condition: !m[3] becomes true
+  src/msbuildContext.ts:18  number: 3 becomes 4
+  src/nugetParse.ts:33  word: '-' becomes 'Error'
+  src/nugetParse.ts:33  word: '-' becomes 'en'
+  src/nugetParse.ts:35  compare: < becomes <=
+  src/nugetParse.ts:35  number: 4 becomes 5
+  src/nugetParse.ts:35  number: 0 becomes 1
+  src/nugetParse.ts:35  arithmetic: - becomes +
+  src/nugetParse.ts:35  number: 0 becomes 1
+  src/nugetParse.ts:36  condition: !x.pre || !y.pre becomes true
+  src/nugetParse.ts:36  number: 1 becomes 0
+  src/nugetParse.ts:36  number: 0 becomes 1
+  src/nugetParse.ts:37  word: 'en' becomes 'Error'
+  src/nugetParse.ts:37  boolean: true becomes false
+  src/text.ts:9  condition: dashes < 0 becomes false
+  src/text.ts:9  compare: < becomes <=
+  src/text.ts:9  number: 0 becomes 1
+  src/text.ts:14  condition: !l.trim() becomes false
+  src/text.ts:16  condition: name && shortName becomes true
+  src/text.ts:16  operand: delete name &&
+  src/text.ts:16  operand: delete && shortName
+  src/text.ts:16  logic: && becomes ||
+  src/text.ts:16  compare: > becomes >=
+  src/text.ts:33  compare: < becomes <=
+  src/text.ts:33  number: 0 becomes 1
 
 next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
 
@@ -18,6 +75,7 @@ Edits are single and come from a fixed list, so a defect that needs two is not m
 The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
 
 every defect
+  killed    src/launch.ts:6  compare: < becomes <=. exit 1
   killed    src/launch.ts:6  compare: > becomes >=. exit 1
   killed    src/launch.ts:16  boolean: false becomes true. exit 1
   killed    src/launch.ts:16  boolean: false becomes true. exit 1
@@ -38,10 +96,12 @@ every defect
   killed    src/launch.ts:20  compare: === becomes !==. exit 1
   killed    src/launch.ts:20  boolean: true becomes false. exit 1
   killed    src/launch.ts:21  condition: /\s/.test(c) && !quoted becomes true. exit 1
+  killed    src/launch.ts:21  condition: /\s/.test(c) && !quoted becomes false. exit 1
   killed    src/launch.ts:21  operand: delete /\s/.test(c) &&. exit 1
   killed    src/launch.ts:21  operand: delete && !quoted. exit 1
   killed    src/launch.ts:21  logic: && becomes ||. exit 1
   killed    src/launch.ts:21  condition: has becomes true. exit 1
+  killed    src/launch.ts:21  condition: has becomes false. exit 1
   killed    src/launch.ts:21  boolean: false becomes true. exit 1
   killed    src/launch.ts:22  boolean: true becomes false. exit 1
   killed    src/launch.ts:24  condition: has becomes true. exit 1
@@ -58,3 +118,156 @@ every defect
   survived  src/launch.ts:42  condition: p.applicationUrl becomes true
   killed    src/launch.ts:42  condition: p.applicationUrl becomes false. exit 1
   killed    src/launch.ts:45  number: 0 becomes 1. exit 1
+  survived  src/msbuildContext.ts:2  word: 'element' becomes 'packageName'
+  survived  src/msbuildContext.ts:2  word: 'element' becomes 'packageVersion'
+  survived  src/msbuildContext.ts:2  word: 'element' becomes 'Include'
+  survived  src/msbuildContext.ts:2  word: 'element' becomes 'Update'
+  survived  src/msbuildContext.ts:2  word: 'element' becomes 'ItemGroup'
+  survived  src/msbuildContext.ts:2  word: 'packageName' becomes 'element'
+  survived  src/msbuildContext.ts:2  word: 'packageName' becomes 'packageVersion'
+  survived  src/msbuildContext.ts:2  word: 'packageName' becomes 'Include'
+  survived  src/msbuildContext.ts:2  word: 'packageName' becomes 'Update'
+  survived  src/msbuildContext.ts:2  word: 'packageName' becomes 'ItemGroup'
+  survived  src/msbuildContext.ts:2  word: 'packageVersion' becomes 'element'
+  survived  src/msbuildContext.ts:2  word: 'packageVersion' becomes 'packageName'
+  survived  src/msbuildContext.ts:2  word: 'packageVersion' becomes 'Include'
+  survived  src/msbuildContext.ts:2  word: 'packageVersion' becomes 'Update'
+  survived  src/msbuildContext.ts:2  word: 'packageVersion' becomes 'ItemGroup'
+  killed    src/msbuildContext.ts:7  condition: tag becomes true. exit 1
+  killed    src/msbuildContext.ts:7  condition: tag becomes false. exit 1
+  killed    src/msbuildContext.ts:9  condition: attribute === 'Include' || attribute === 'Update' becomes true. exit 1
+  killed    src/msbuildContext.ts:9  condition: attribute === 'Include' || attribute === 'Update' becomes false. exit 1
+  killed    src/msbuildContext.ts:9  operand: delete attribute === 'Include' ||. exit 1
+  survived  src/msbuildContext.ts:9  operand: delete || attribute === 'Update'
+  killed    src/msbuildContext.ts:9  compare: === becomes !==. exit 1
+  killed    src/msbuildContext.ts:9  word: 'Include' becomes 'element'. exit 1
+  killed    src/msbuildContext.ts:9  word: 'Include' becomes 'packageName'. exit 1
+  killed    src/msbuildContext.ts:9  word: 'Include' becomes 'packageVersion'. exit 1
+  killed    src/msbuildContext.ts:9  word: 'Include' becomes 'Update'. exit 1
+  killed    src/msbuildContext.ts:9  word: 'Include' becomes 'ItemGroup'. exit 1
+  killed    src/msbuildContext.ts:9  logic: || becomes &&. exit 1
+  killed    src/msbuildContext.ts:9  compare: === becomes !==. exit 1
+  survived  src/msbuildContext.ts:9  word: 'Update' becomes 'element'
+  survived  src/msbuildContext.ts:9  word: 'Update' becomes 'packageName'
+  survived  src/msbuildContext.ts:9  word: 'Update' becomes 'packageVersion'
+  survived  src/msbuildContext.ts:9  word: 'Update' becomes 'Include'
+  survived  src/msbuildContext.ts:9  word: 'Update' becomes 'ItemGroup'
+  killed    src/msbuildContext.ts:9  word: 'packageName' becomes 'element'. exit 1
+  killed    src/msbuildContext.ts:9  word: 'packageName' becomes 'packageVersion'. exit 1
+  killed    src/msbuildContext.ts:9  word: 'packageName' becomes 'Include'. exit 1
+  killed    src/msbuildContext.ts:9  word: 'packageName' becomes 'Update'. exit 1
+  killed    src/msbuildContext.ts:9  word: 'packageName' becomes 'ItemGroup'. exit 1
+  killed    src/msbuildContext.ts:9  word: 'ItemGroup' becomes 'element'. exit 1
+  killed    src/msbuildContext.ts:9  word: 'ItemGroup' becomes 'packageName'. exit 1
+  killed    src/msbuildContext.ts:9  word: 'ItemGroup' becomes 'packageVersion'. exit 1
+  killed    src/msbuildContext.ts:9  word: 'ItemGroup' becomes 'Include'. exit 1
+  killed    src/msbuildContext.ts:9  word: 'ItemGroup' becomes 'Update'. exit 1
+  killed    src/msbuildContext.ts:10  arithmetic: + becomes -. exit 1
+  killed    src/msbuildContext.ts:10  number: 1 becomes 0. exit 1
+  survived  src/msbuildContext.ts:11  word: 'packageVersion' becomes 'element'
+  survived  src/msbuildContext.ts:11  word: 'packageVersion' becomes 'packageName'
+  survived  src/msbuildContext.ts:11  word: 'packageVersion' becomes 'Include'
+  survived  src/msbuildContext.ts:11  word: 'packageVersion' becomes 'Update'
+  survived  src/msbuildContext.ts:11  word: 'packageVersion' becomes 'ItemGroup'
+  survived  src/msbuildContext.ts:11  word: 'ItemGroup' becomes 'element'
+  survived  src/msbuildContext.ts:11  word: 'ItemGroup' becomes 'packageName'
+  survived  src/msbuildContext.ts:11  word: 'ItemGroup' becomes 'packageVersion'
+  survived  src/msbuildContext.ts:11  word: 'ItemGroup' becomes 'Include'
+  survived  src/msbuildContext.ts:11  word: 'ItemGroup' becomes 'Update'
+  killed    src/msbuildContext.ts:14  condition: !element becomes true. exit 1
+  killed    src/msbuildContext.ts:14  condition: !element becomes false. exit 1
+  survived  src/msbuildContext.ts:16  number: 0 becomes 1
+  killed    src/msbuildContext.ts:17  condition: m[1] becomes true. exit 1
+  killed    src/msbuildContext.ts:17  condition: m[1] becomes false. exit 1
+  killed    src/msbuildContext.ts:17  number: 1 becomes 0. exit 1
+  survived  src/msbuildContext.ts:18  condition: !m[3] becomes true
+  killed    src/msbuildContext.ts:18  condition: !m[3] becomes false. exit 1
+  survived  src/msbuildContext.ts:18  number: 3 becomes 4
+  killed    src/msbuildContext.ts:18  number: 2 becomes 3. exit 1
+  killed    src/msbuildContext.ts:20  word: 'element' becomes 'packageName'. exit 1
+  killed    src/msbuildContext.ts:20  word: 'element' becomes 'packageVersion'. exit 1
+  killed    src/msbuildContext.ts:20  word: 'element' becomes 'Include'. exit 1
+  killed    src/msbuildContext.ts:20  word: 'element' becomes 'Update'. exit 1
+  killed    src/msbuildContext.ts:20  word: 'element' becomes 'ItemGroup'. exit 1
+  killed    src/msbuildContext.ts:20  number: 1 becomes 0. exit 1
+  killed    src/msbuildContext.ts:20  arithmetic: - becomes +. exit 1
+  killed    src/msbuildContext.ts:20  number: 1 becomes 0. exit 1
+  killed    src/nugetParse.ts:15  compare: === becomes !==. exit 1
+  killed    src/nugetParse.ts:15  word: 'Error' becomes '-'. exit 1
+  killed    src/nugetParse.ts:15  word: 'Error' becomes 'en'. exit 1
+  killed    src/nugetParse.ts:16  condition: !out.length && errors.length becomes true. exit 1
+  killed    src/nugetParse.ts:16  condition: !out.length && errors.length becomes false. exit 1
+  killed    src/nugetParse.ts:16  operand: delete !out.length &&. exit 1
+  killed    src/nugetParse.ts:16  operand: delete && errors.length. exit 1
+  killed    src/nugetParse.ts:16  logic: && becomes ||. exit 1
+  killed    src/nugetParse.ts:16  throw: delete throw new Error(errors[0].text);. exit 1
+  killed    src/nugetParse.ts:16  number: 0 becomes 1. exit 1
+  killed    src/nugetParse.ts:20  compare: < becomes <=. exit 1
+  killed    src/nugetParse.ts:20  compare: > becomes >=. exit 1
+  killed    src/nugetParse.ts:21  compare: < becomes <=. exit 1
+  killed    src/nugetParse.ts:21  compare: > becomes >=. exit 1
+  killed    src/nugetParse.ts:25  condition: p.vulnerabilities?.length becomes true. exit 1
+  killed    src/nugetParse.ts:25  condition: p.vulnerabilities?.length becomes false. exit 1
+  killed    src/nugetParse.ts:33  number: 0 becomes 1. exit 1
+  killed    src/nugetParse.ts:33  word: '-' becomes 'Error'. exit 1
+  killed    src/nugetParse.ts:33  word: '-' becomes 'en'. exit 1
+  survived  src/nugetParse.ts:33  word: '-' becomes 'Error'
+  survived  src/nugetParse.ts:33  word: '-' becomes 'en'
+  killed    src/nugetParse.ts:35  number: 0 becomes 1. exit 1
+  survived  src/nugetParse.ts:35  compare: < becomes <=
+  survived  src/nugetParse.ts:35  number: 4 becomes 5
+  killed    src/nugetParse.ts:35  condition: (x.n[i] ?? 0) !== (y.n[i] ?? 0) becomes true. exit 1
+  killed    src/nugetParse.ts:35  condition: (x.n[i] ?? 0) !== (y.n[i] ?? 0) becomes false. exit 1
+  killed    src/nugetParse.ts:35  number: 0 becomes 1. exit 1
+  killed    src/nugetParse.ts:35  compare: !== becomes ===. exit 1
+  killed    src/nugetParse.ts:35  number: 0 becomes 1. exit 1
+  survived  src/nugetParse.ts:35  number: 0 becomes 1
+  survived  src/nugetParse.ts:35  arithmetic: - becomes +
+  survived  src/nugetParse.ts:35  number: 0 becomes 1
+  survived  src/nugetParse.ts:36  condition: !x.pre || !y.pre becomes true
+  killed    src/nugetParse.ts:36  condition: !x.pre || !y.pre becomes false. exit 1
+  killed    src/nugetParse.ts:36  operand: delete !x.pre ||. exit 1
+  killed    src/nugetParse.ts:36  operand: delete || !y.pre. exit 1
+  killed    src/nugetParse.ts:36  logic: || becomes &&. exit 1
+  killed    src/nugetParse.ts:36  number: 1 becomes 0. exit 1
+  survived  src/nugetParse.ts:36  number: 1 becomes 0
+  survived  src/nugetParse.ts:36  number: 0 becomes 1
+  survived  src/nugetParse.ts:37  word: 'en' becomes 'Error'
+  killed    src/nugetParse.ts:37  word: 'en' becomes '-'. exit 1
+  survived  src/nugetParse.ts:37  boolean: true becomes false
+  killed    src/text.ts:9  condition: dashes < 0 becomes true. exit 1
+  survived  src/text.ts:9  condition: dashes < 0 becomes false
+  survived  src/text.ts:9  compare: < becomes <=
+  survived  src/text.ts:9  number: 0 becomes 1
+  killed    src/text.ts:11  arithmetic: + becomes -. exit 1
+  killed    src/text.ts:11  number: 1 becomes 0. exit 1
+  killed    src/text.ts:13  arithmetic: + becomes -. exit 1
+  killed    src/text.ts:13  number: 1 becomes 0. exit 1
+  killed    src/text.ts:14  condition: !l.trim() becomes true. exit 1
+  survived  src/text.ts:14  condition: !l.trim() becomes false
+  killed    src/text.ts:15  number: 0 becomes 1. exit 1
+  killed    src/text.ts:15  number: 1 becomes 0. exit 1
+  killed    src/text.ts:15  number: 0 becomes 1. exit 1
+  survived  src/text.ts:16  condition: name && shortName becomes true
+  killed    src/text.ts:16  condition: name && shortName becomes false. exit 1
+  survived  src/text.ts:16  operand: delete name &&
+  survived  src/text.ts:16  operand: delete && shortName
+  survived  src/text.ts:16  logic: && becomes ||
+  survived  src/text.ts:16  compare: > becomes >=
+  killed    src/text.ts:16  number: 3 becomes 4. exit 1
+  killed    src/text.ts:16  arithmetic: - becomes +. exit 1
+  killed    src/text.ts:16  number: 1 becomes 0. exit 1
+  killed    src/text.ts:22  condition: !v.trim() becomes true. exit 1
+  killed    src/text.ts:22  condition: !v.trim() becomes false. exit 1
+  killed    src/text.ts:23  condition: /[<>:"/\\|?*\x00-\x1f]/.test(v) becomes true. exit 1
+  killed    src/text.ts:23  condition: /[<>:"/\\|?*\x00-\x1f]/.test(v) becomes false. exit 1
+  killed    src/text.ts:24  condition: /^[.\-]|[. ]$/.test(v) becomes true. exit 1
+  killed    src/text.ts:24  condition: /^[.\-]|[. ]$/.test(v) becomes false. exit 1
+  killed    src/text.ts:33  condition: at < 0 becomes true. exit 1
+  killed    src/text.ts:33  condition: at < 0 becomes false. exit 1
+  survived  src/text.ts:33  compare: < becomes <=
+  survived  src/text.ts:33  number: 0 becomes 1
+  killed    src/text.ts:33  throw: delete throw new Error('The project file has no </Project> tag');. exit 1
+  killed    src/text.ts:36  number: 0 becomes 1. exit 1
+  killed    src/text.ts:36  arithmetic: + becomes -. exit 1
+  killed    src/text.ts:36  arithmetic: + becomes -. exit 1

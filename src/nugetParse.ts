@@ -11,6 +11,9 @@ export function parsePackageSearch(output: string): FoundPackage[] {
       out.push({ id: p.id, version: p.latestVersion ?? p.version, downloads: p.totalDownloads, source: source.sourceName });
     }
   }
+  // "dotnet package search" exits 0 when a source is unreachable and says so only in here.
+  const errors = [data, ...(data.searchResult ?? [])].flatMap((s) => s.problems ?? []).filter((p) => p.problemType === 'Error');
+  if (!out.length && errors.length) throw new Error(errors[0].text);
   return out;
 }
 

@@ -5,7 +5,7 @@ import * as path from 'node:path';
 import { spawn } from 'node:child_process';
 import { Workspace } from '../state';
 import { ProjectModel } from '../project';
-import { dotnetEnv, dotnetPath, installedRuntimeMajors, killTree, run as runDotnet, trace } from '../dotnet';
+import { dotnetEnv, dotnetPath, installedRuntimeMajors, killTree, run as runDotnet, trace, track } from '../dotnet';
 import { classFqn, discoverTests, SourceTest } from './discover';
 import { failureLocation, parseCobertura, parseTrx, testFilter, TrxResult } from './results';
 import { t } from '../ui';
@@ -210,6 +210,7 @@ export class Tests {
         cwd, detached: process.platform !== 'win32',
         env: { ...process.env, ...dotnetEnv(debug ? { VSTEST_HOST_DEBUG: '1' } : {}) },
       });
+      track(child);
       let attached = false, buffer = '';
       let session: vscode.DebugSession | undefined;
       const started = vscode.debug.onDidStartDebugSession((s) => { if (s.name === 'C# test') session = s; });

@@ -141,6 +141,14 @@ test('NuGet JSON and version order', () => {
   assert.equal(parsePackageSearch('warn\n{"searchResult":[{"sourceName":"s","packages":[{"id":"A","version":"1.0.0"}]}]}')[0].version, '1.0.0');
 });
 
+test('a search that fails on every source is an error, not an empty result', () => {
+  const bad = { sourceName: 'dead', problems: [{ text: 'Unable to load the service index', problemType: 'Error' }], packages: [] };
+  assert.throws(() => parsePackageSearch(JSON.stringify({ searchResult: [bad] })), /service index/);
+  const good = { sourceName: 'ok', packages: [{ id: 'A', latestVersion: '1.0.0' }] };
+  assert.equal(parsePackageSearch(JSON.stringify({ searchResult: [bad, good] })).length, 1);
+  assert.equal(parsePackageSearch('{"searchResult":[{"sourceName":"ok","packages":[]}]}').length, 0);
+});
+
 test('discovery handles file-scoped namespaces, records, structs, generic constraints and indexers', () => {
   const src = `namespace N.M;
 public record class R { [Fact] public void InRecordClass() {} }

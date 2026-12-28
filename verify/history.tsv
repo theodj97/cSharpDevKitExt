@@ -37,3 +37,9 @@ ts	id	event	commit	hash	note	result
 2026-12-28T11:36:38Z	parsing	run	70f1af0	1d0e72c3adf928b8	exit 0, 0.2 s	holds
 2026-12-28T11:38:59Z	edits	sync	70f1af0	97c9ff93167919b8	solution.ts now also reads loose Solution Items files; project set parsing unchanged, check passes	holds
 2026-12-28T11:38:59Z	results	sync	70f1af0	b2dae7378469f4e0	discover.ts strips generic method parameter lists; unit test added, check passes	holds
+2026-12-28T12:11:21Z	edits	mutate	2730d3c	97c9ff93167919b8	killed 71, survived 98, invalid 0. 169 planted. Report in verify/mutation/edits.txt	killed 71 of 169
+2026-12-28T12:12:06Z	parsing	mutate	2730d3c	943fa6d3a7b37f0d	killed 138, survived 58, invalid 0. 196 planted. Report in verify/mutation/parsing.txt	killed 138 of 196
+2026-12-28T12:25:22Z	edits	run	2730d3c	97c9ff93167919b8	exit 0, 17.6 s	holds
+2026-12-28T12:25:39Z	results	run	2730d3c	b2dae7378469f4e0	exit 0, 0.2 s	holds
+2026-12-28T12:25:39Z	parsing	run	2730d3c	943fa6d3a7b37f0d	exit 0, 0.2 s	holds
+2026-12-28T12:25:40Z	parsing	sync	2730d3c	943fa6d3a7b37f0d	nugetParse throws when every source fails with an Error problem; new unit test, check passes	holds
