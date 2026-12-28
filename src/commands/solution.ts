@@ -5,6 +5,7 @@ import { Workspace } from '../state';
 import { SolutionTree, Node } from '../tree';
 import { dotnet } from '../dotnet';
 import { fail, fsPathOf, needSolution, pickProject, progress, t } from '../ui';
+import * as edits from '../edits';
 import { insertItem, parseTemplates, validName, Template } from '../text';
 
 export function registerSolutionCommands(ws: Workspace, tree: SolutionTree, view: vscode.TreeView<Node>) {
@@ -151,21 +152,21 @@ export function registerSolutionCommands(ws: Workspace, tree: SolutionTree, view
       filters: { [t('Projects')]: ['csproj', 'fsproj', 'vbproj'] }, canSelectMany: true,
       defaultUri: vscode.Uri.file(path.dirname(sln)), openLabel: t('Add to solution'),
     });
-    if (chosen) await edit(t('Adding to the solution'), ['sln', sln, 'add', ...chosen.map((u) => u.fsPath)], path.dirname(sln));
+    if (chosen) await edit(t('Adding to the solution'), edits.addToSolution(sln, chosen.map((u) => u.fsPath)), path.dirname(sln));
   });
   cmd('addProjectToSolutionFromExplorer', async (uri: vscode.Uri) => {
     const sln = await solutionFile();
-    if (sln && uri) await edit(t('Adding to the solution'), ['sln', sln, 'add', uri.fsPath], path.dirname(sln));
+    if (sln && uri) await edit(t('Adding to the solution'), edits.addToSolution(sln, [uri.fsPath]), path.dirname(sln));
   });
 
   cmd('removeProject', async (arg) => {
     const sln = await solutionFile();
     if (!sln) return;
     const project = await pickProject(ws, arg, t('Remove which project from the solution?'));
-    if (!project || !ws.solution!.projects.some((p) => p.path === project)) return;
+    if (!project || !edits.canRemoveProject(ws.solution!.projects, project)) return;
     const yes = t('Remove');
     if (await vscode.window.showWarningMessage(t('Remove {0} from the solution? Its files stay on disk.', path.basename(project)), { modal: true }, yes) !== yes) return;
-    await edit(t('Removing from the solution'), ['sln', sln, 'remove', project], path.dirname(sln));
+    await edit(t('Removing from the solution'), edits.removeFromSolution(sln, project), path.dirname(sln));
   });
 
   cmd('addLinkedFile', async (arg) => {
@@ -194,7 +195,7 @@ export function registerSolutionCommands(ws: Workspace, tree: SolutionTree, view
       .map((p) => ({ label: path.basename(p.path).replace(/\.\w+proj$/i, ''), description: vscode.workspace.asRelativePath(p.path), file: p.path }));
     if (!items.length) return void vscode.window.showInformationMessage(t('There is no other project left to reference.'));
     const picks = await vscode.window.showQuickPick(items, { canPickMany: true, placeHolder: t('Projects to reference') });
-    if (picks?.length) await edit(t('Adding references'), ['add', project, 'reference', ...picks.map((p) => p.file)], path.dirname(project));
+    if (picks?.length) await edit(t('Adding references'), edits.addReferences(project, picks.map((p) => p.file)), path.dirname(project));
   });
 
   cmd('removeProjectReference', async (arg) => {
@@ -210,7 +211,7 @@ export function registerSolutionCommands(ws: Workspace, tree: SolutionTree, view
       if (!picks?.length) return;
       refs = picks.map((p) => p.file);
     }
-    await edit(t('Removing references'), ['remove', project, 'reference', ...refs], path.dirname(project));
+    await edit(t('Removing references'), edits.removeReferences(project, refs), path.dirname(project));
   });
 
   cmd('selectActiveConfiguration', async () => {

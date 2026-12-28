@@ -3,6 +3,7 @@ import * as path from 'node:path';
 import { Workspace } from '../state';
 import { SolutionTree, Node } from '../tree';
 import { dotnet, run } from '../dotnet';
+import * as edits from '../edits';
 import { fail, pickProject, progress, t } from '../ui';
 import { parsePackageSearch, parseVulnerable, compareVersions } from '../nugetParse';
 
@@ -58,7 +59,7 @@ export function registerNuGetCommands(ws: Workspace, tree: SolutionTree) {
 
   async function install(project: string, id: string, version: string) {
     await progress(t('Installing {0} {1}', id, version), (token) =>
-      dotnet(['add', project, 'package', id, '--version', version], { cwd: path.dirname(project), token }));
+      dotnet(edits.addPackage(project, id, version), { cwd: path.dirname(project), token }));
     tree.vulnerable.delete(project);
     ws.refresh();
     void checkVulnerable(project);
@@ -104,7 +105,7 @@ export function registerNuGetCommands(ws: Workspace, tree: SolutionTree) {
   cmd('removeNuGetPackage', async (arg) => {
     const p = await installed(arg, t('Package to remove'));
     if (!p) return;
-    await progress(t('Removing {0}', p.id), (token) => dotnet(['remove', p.project, 'package', p.id], { cwd: path.dirname(p.project), token }));
+    await progress(t('Removing {0}', p.id), (token) => dotnet(edits.removePackage(p.project, p.id), { cwd: path.dirname(p.project), token }));
     tree.vulnerable.delete(p.project);
     ws.refresh();
   });
