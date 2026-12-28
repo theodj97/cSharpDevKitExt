@@ -1,0 +1,85 @@
+# made by 100x verify mutate
+# command: node --test --import tsx test/unit/pure.test.ts
+# defect: src/tests/discover.ts:24 number: 0 becomes 1
+# exit: 1
+# digest: 7bbd424ebce89ca3
+FAIL  results. a planted defect made the check fail at src/tests/discover.ts:24: number: 0 becomes 1 (exit 1)
+✔ .sln and .slnx of the same content give the same projects and folders (3.495032ms)
+✔ .slnf keeps only the listed projects (0.417363ms)
+✔ nested solution folders in .sln (0.21154ms)
+✔ a file that is not a solution is rejected (0.771498ms)
+✖ discovery finds the fixture tests in all three frameworks (3.113022ms)
+✖ discovery ignores comments, strings and non-test methods, and follows nesting (0.422168ms)
+✔ TRX results map to class.method for xunit, nunit and theories (0.980234ms)
+✔ test filter does not match a method with a longer name and escapes operators (0.179586ms)
+✔ cobertura gives hits per line (0.418451ms)
+✔ dotnet new list table (0.566707ms)
+✔ names that would escape the folder are refused (0.229798ms)
+✔ adding a linked file keeps the rest of the project file (0.158584ms)
+✔ launchSettings with comments, a URL and quoted arguments (0.414464ms)
+✔ completion context in project files (0.450998ms)
+✔ NuGet JSON and version order (5.468083ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 13
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 161.870226
+
+✖ failing tests:
+
+test at test/unit/pure.test.ts:4:657
+✖ discovery finds the fixture tests in all three frameworks (3.113022ms)
+  AssertionError [ERR_ASSERTION]: App.XTests
+  + actual - expected
+  
+  + []
+  - [
+  -   'Adds',
+  -   'FailsOnPurpose',
+  -   'Skipped',
+  -   'Divides'
+  - ]
+  
+      at TestContext.<anonymous> (<project>/test/unit/pure.test.ts:51:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'Adds', 'FailsOnPurpose', 'Skipped', 'Divides' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/unit/pure.test.ts:4:1222
+✖ discovery ignores comments, strings and non-test methods, and follows nesting (0.422168ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'A.B.Outer+Inner.Real',
+  -   'A.B.Outer.Arrow'
+  - ]
+  
+      at TestContext.<anonymous> (<project>/test/unit/pure.test.ts:73:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'A.B.Outer+Inner.Real', 'A.B.Outer.Arrow' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

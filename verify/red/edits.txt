@@ -1,0 +1,43 @@
+# made by 100x verify mutate
+# command: node --test --import tsx verify/check-edits.ts
+# defect: src/edits.ts:3 word: 'add' becomes '--version'
+# exit: 1
+# digest: 3c5e561b2a829ccd
+FAIL  edits. a planted defect made the check fail at src/edits.ts:3: word: 'add' becomes '--version' (exit 1)
+✖ solution edits keep sources and stay consistent (seed 1, 40 steps) (2990.598876ms)
+✔ the extension deletes files only inside its own temporary folders (1.34891ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3213.465221
+
+✖ failing tests:
+
+test at verify/check-edits.ts:2:1658
+✖ solution edits keep sources and stay consistent (seed 1, 40 steps) (2990.598876ms)
+  Error: Command failed: dotnet sln <tmp>/sharpbench-verify-sfospC/DemoClassic.sln --version <tmp>/sharpbench-verify-sfospC/src/App/App.csproj
+  Unrecognized command or argument '--version'.
+  Unrecognized command or argument '<tmp>/sharpbench-verify-sfospC/src/App/App.csproj'.
+  
+  
+      at genericNodeError (node:internal/errors:986:15)
+      at wrappedFn (node:internal/errors:540:14)
+      at checkExecSyncError (node:child_process:943:11)
+      at execFileSync (node:child_process:979:15)
+      at dotnet (<project>/verify/check-edits.ts:25:38)
+      at TestContext.<anonymous> (<project>/verify/check-edits.ts:37:66)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    status: 1,
+    signal: null,
+    output: [ null, '\nDescription:\n  .NET modify solution file command\n\nUsage:\n  dotnet solution [<SLN_FILE>] [command] [options]\n\nArguments:\n  <SLN_FILE>  The solution file to operate on. If not specified, the command \n              will search the current directory for one. [default: \n              <tmp>/sharpbench-verify-sfospC/]\n\nOptions:\n  -?, -h, --help  Show command line help.\n\nCommands:\n  add <PROJECT_PATH>     Add one or more projects to a solution file.\n  list                   List all projects in a solution file.\n  remove <PROJECT_PATH>  Remove one or more projects from a solution file.\n  migrate                Generate a .slnx file from a .sln file.\n\n', "Unrecognized command or argument '--version'.\nUnrecognized command or argument '<tmp>/sharpbench-verify-sfospC/src/App/App.csproj'.\n\n" ],
+    pid: 123630,
+    stdout: '\nDescription:\n  .NET modify solution file command\n\nUsage:\n  dotnet solution [<SLN_FILE>] [command] [options]\n\nArguments:\n  <SLN_FILE>  The solution file to operate on. If not specified, the command \n              will search the current directory for one. [default: \n              <tmp>/sharpbench-verify-sfospC/]\n\nOptions:\n  -?, -h, --help  Show command line help.\n\nCommands:\n  add <PROJECT_PATH>     Add one or more projects to a solution file.\n  list                   List all projects in a solution file.\n  remove <PROJECT_PATH>  Remove one or more projects from a solution file.\n  migrate                Generate a .slnx file from a .sln file.\n\n',
+    stderr: "Unrecognized command or argument '--version'.\nUnrecognized command or argument '<tmp>/sharpbench-verify-sfospC/src/App/App.csproj'.\n\n"
+  }

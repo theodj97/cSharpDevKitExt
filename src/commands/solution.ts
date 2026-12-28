@@ -11,6 +11,7 @@ import { insertItem, parseTemplates, validName, Template } from '../text';
 export function registerSolutionCommands(ws: Workspace, tree: SolutionTree, view: vscode.TreeView<Node>) {
   const cmd = (id: string, f: (...a: any[]) => unknown) => ws.context.subscriptions.push(
     vscode.commands.registerCommand(`sharpbench.${id}`, async (...a) => { try { await f(...a); } catch (e) { fail(t('Sharp Bench'), e); } }));
+  const checkName = (v: string) => { const e = validName(v); return e && t(e); };
   const root = () => vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
 
   async function openSolution(arg?: unknown) {
@@ -61,7 +62,7 @@ export function registerSolutionCommands(ws: Workspace, tree: SolutionTree, view
     const dir = root();
     if (!dir) return undefined;
     await ws.initialize();
-    const name = await vscode.window.showInputBox({ prompt: t('Solution name'), value: path.basename(dir), validateInput: validName });
+    const name = await vscode.window.showInputBox({ prompt: t('Solution name'), value: path.basename(dir), validateInput: checkName });
     if (!name) return undefined;
     const projects = ws.solution?.file === '' ? ws.solution.projects.map((p) => p.path) : [];
     await progress(t('Creating the solution'), async (token) => {
@@ -87,7 +88,7 @@ export function registerSolutionCommands(ws: Workspace, tree: SolutionTree, view
       list.map((x) => ({ label: x.name, description: x.shortName, detail: x.tags, template: x })),
       { placeHolder: t('Select a project template'), matchOnDescription: true, matchOnDetail: true });
     if (!pick) return;
-    const name = await vscode.window.showInputBox({ prompt: t('Project name'), validateInput: validName });
+    const name = await vscode.window.showInputBox({ prompt: t('Project name'), validateInput: checkName });
     if (!name) return;
     let parent = fsPathOf(arg);
     if (!parent || !fs.existsSync(parent) || !fs.statSync(parent).isDirectory()) {
@@ -133,7 +134,7 @@ export function registerSolutionCommands(ws: Workspace, tree: SolutionTree, view
       list.sort((a, b) => rank(a) - rank(b)).map((x) => ({ label: x.name, description: x.shortName, template: x })),
       { placeHolder: t('Select a file template'), matchOnDescription: true });
     if (!pick) return;
-    const name = await vscode.window.showInputBox({ prompt: t('Name (without extension)'), validateInput: validName });
+    const name = await vscode.window.showInputBox({ prompt: t('Name (without extension)'), validateInput: checkName });
     if (!name) return;
     const before = new Set(fs.readdirSync(folder));
     const stem = name.replace(/\.(cs|razor|cshtml)$/i, '');

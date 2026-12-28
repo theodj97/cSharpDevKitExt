@@ -1,0 +1,34 @@
+ts	id	event	commit	hash	note	result
+2026-12-28T10:28:04Z	edits	add	afd3768	6046458a1cd0a372	Solution edits made by the extension never delete a source file, the parsed solution matches dotnet sln list after each, and references match MSBuild	unchecked
+2026-12-28T10:28:04Z	edits	run	afd3768	6046458a1cd0a372	exit 0, 19.6 s	holds
+2026-12-28T10:28:23Z	results	add	afd3768	7b6283b4a9e70108	TRX results map to class.method, the test filter never matches a longer method name, and discovery ignores comments and strings	unchecked
+2026-12-28T10:28:24Z	results	run	afd3768	7b6283b4a9e70108	exit 0, 0.1 s	holds
+2026-12-28T10:28:24Z	parsing	add	afd3768	a9d2fc1063881f03	launchSettings, completion context, template table, NuGet JSON and versions parse as the tests state; names that leave a folder are refused	unchecked
+2026-12-28T10:28:24Z	parsing	run	afd3768	a9d2fc1063881f03	exit 0, 0.2 s	holds
+2026-12-28T10:28:24Z	waived-src-extension-ts	waive	afd3768		Editor glue and views over the VS Code and dotnet APIs; checked by the end-to-end run in VSCodium, not by stated rules	waived
+2026-12-28T10:28:24Z	waived-src-state-ts	waive	afd3768		Editor glue and views over the VS Code and dotnet APIs; checked by the end-to-end run in VSCodium, not by stated rules	waived
+2026-12-28T10:28:24Z	waived-src-tree-ts	waive	afd3768		Editor glue and views over the VS Code and dotnet APIs; checked by the end-to-end run in VSCodium, not by stated rules	waived
+2026-12-28T10:28:24Z	waived-src-ui-ts	waive	afd3768		Editor glue and views over the VS Code and dotnet APIs; checked by the end-to-end run in VSCodium, not by stated rules	waived
+2026-12-28T10:28:24Z	waived-src-dotnet-ts	waive	afd3768		Editor glue and views over the VS Code and dotnet APIs; checked by the end-to-end run in VSCodium, not by stated rules	waived
+2026-12-28T10:28:24Z	waived-src-project-ts	waive	afd3768		Editor glue and views over the VS Code and dotnet APIs; checked by the end-to-end run in VSCodium, not by stated rules	waived
+2026-12-28T10:28:24Z	waived-src-commands	waive	afd3768		Editor glue and views over the VS Code and dotnet APIs; checked by the end-to-end run in VSCodium, not by stated rules	waived
+2026-12-28T10:28:24Z	waived-src-tests-controller-ts	waive	afd3768		Editor glue and views over the VS Code and dotnet APIs; checked by the end-to-end run in VSCodium, not by stated rules	waived
+2026-12-28T10:28:24Z	waived-src-msbuildlang-ts	waive	afd3768		Editor glue and views over the VS Code and dotnet APIs; checked by the end-to-end run in VSCodium, not by stated rules	waived
+2026-12-28T10:28:24Z	waived-src-msbuilddocs-ts	waive	afd3768		Editor glue and views over the VS Code and dotnet APIs; checked by the end-to-end run in VSCodium, not by stated rules	waived
+2026-12-28T10:28:24Z	waived-src-l10nkeys-ts	waive	afd3768		Editor glue and views over the VS Code and dotnet APIs; checked by the end-to-end run in VSCodium, not by stated rules	waived
+2026-12-28T10:28:24Z	waived-scripts	waive	afd3768		Editor glue and views over the VS Code and dotnet APIs; checked by the end-to-end run in VSCodium, not by stated rules	waived
+2026-12-28T10:28:24Z	waived-test	waive	afd3768		Editor glue and views over the VS Code and dotnet APIs; checked by the end-to-end run in VSCodium, not by stated rules	waived
+2026-12-28T10:28:24Z	waived-verify	waive	afd3768		Editor glue and views over the VS Code and dotnet APIs; checked by the end-to-end run in VSCodium, not by stated rules	waived
+2026-12-28T10:28:24Z	waived-fixtures	waive	afd3768		Editor glue and views over the VS Code and dotnet APIs; checked by the end-to-end run in VSCodium, not by stated rules	waived
+2026-12-28T10:28:24Z	waived-media	waive	afd3768		Editor glue and views over the VS Code and dotnet APIs; checked by the end-to-end run in VSCodium, not by stated rules	waived
+2026-12-28T10:28:24Z	waived-syntaxes	waive	afd3768		Editor glue and views over the VS Code and dotnet APIs; checked by the end-to-end run in VSCodium, not by stated rules	waived
+2026-12-28T10:28:42Z	parsing	mutate	afd3768	a9d2fc1063881f03	killed 31, survived 9, invalid 0. 40 planted of 43 possible, seed 1. Report in verify/mutation/parsing.txt	killed 31 of 40
+2026-12-28T10:32:38Z	results	amend	afd3768	11a10f8efd724e76	was {"property":"TRX results map to class.method, the test filter never matches a longer method name, and discovery ignores comments and strings","covers":"src/tests/discover.ts","command":"node --test --import tsx test/unit/pure.test.ts","level":"sampled"} evidence: first add kept only one file	unchecked
+2026-12-28T10:32:38Z	parsing	amend	afd3768	1d0e72c3adf928b8	was {"property":"launchSettings, completion context, template table, NuGet JSON and versions parse as the tests state; names that leave a folder are refused","covers":"src/launch.ts","command":"node --test --import tsx test/unit/pure.test.ts","level":"sampled"} evidence: first add kept only one file	unchecked
+2026-12-28T10:32:38Z	edits	amend	afd3768	748f8aa106820971	was {"property":"Solution edits made by the extension never delete a source file, the parsed solution matches dotnet sln list after each, and references match MSBuild","covers":"src/edits.ts","command":"node --test --import tsx verify/check-edits.ts","level":"sampled"} evidence: first add kept only one file	unchecked
+2026-12-28T10:32:38Z	edits	run	afd3768	748f8aa106820971	exit 0, 15.9 s	holds
+2026-12-28T10:32:54Z	results	run	afd3768	11a10f8efd724e76	exit 0, 0.2 s	holds
+2026-12-28T10:32:54Z	parsing	run	afd3768	1d0e72c3adf928b8	exit 0, 0.2 s	holds
+2026-12-28T10:33:03Z	results	mutate	afd3768	11a10f8efd724e76	killed 22, survived 18, invalid 0. 40 planted of 210 possible, seed 1. Report in verify/mutation/results.txt	killed 22 of 40
+2026-12-28T10:33:11Z	parsing	mutate	afd3768	1d0e72c3adf928b8	killed 39, survived 1, invalid 0. 40 planted of 43 possible, seed 1. Report in verify/mutation/parsing.txt	killed 39 of 40
+2026-12-28T10:35:37Z	edits	mutate	afd3768	748f8aa106820971	killed 10, survived 6, invalid 0. 16 planted of 66 possible, seed 1. Report in verify/mutation/edits.txt	killed 10 of 16

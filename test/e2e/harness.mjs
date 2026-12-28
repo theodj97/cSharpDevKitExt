@@ -24,7 +24,7 @@ export async function start(folder, { settings = {}, keepData = false, locale } 
   if (!keepData) fs.rmSync(data, { recursive: true, force: true });
   fs.mkdirSync(path.join(data, 'data', 'Machine'), { recursive: true });
   fs.writeFileSync(path.join(data, 'data', 'Machine', 'settings.json'), JSON.stringify({
-    'extensions.autoUpdate': false, 'extensions.autoCheckUpdates': false, 'telemetry.telemetryLevel': 'off',
+    'extensions.autoUpdate': false, 'terminal.integrated.gpuAcceleration': 'off', 'extensions.autoCheckUpdates': false, 'telemetry.telemetryLevel': 'off',
     'workbench.startupEditor': 'none', 'audioCues.enabled': false, 'accessibility.signals.debug.sound': 'off', ...settings,
   }));
   const port = await freePort();
@@ -60,6 +60,23 @@ export async function start(folder, { settings = {}, keepData = false, locale } 
       await page.waitForTimeout(700);
       await page.keyboard.press('Enter');
       await page.waitForTimeout(600);
+    },
+    quickOpen: () => page.locator('.quick-input-widget').isVisible(),
+    /** Waits for the next quick pick or input box, types, and accepts the first match. */
+    async answer(text, { wait = 60000, match } = {}) {
+      const input = page.locator('.quick-input-widget input[type="text"], .quick-input-widget input.input').first();
+      await input.waitFor({ state: 'visible', timeout: wait });
+      if (text !== undefined) await input.fill(text);
+      if (match) await page.locator('.quick-input-widget .monaco-list-row', { hasText: match }).first().waitFor({ timeout: wait });
+      await page.waitForTimeout(500);
+      if (match) await page.locator('.quick-input-widget .monaco-list-row', { hasText: match }).first().click();
+      else await page.keyboard.press('Enter');
+      await page.waitForTimeout(800);
+    },
+    async open(file, line) {
+      await page.keyboard.press('Control+p');
+      await app.answer(file);
+      if (line) { await page.keyboard.press('Control+g'); await app.answer(':' + line); }
     },
     quickItems: () => page.locator('.quick-input-widget .monaco-list-row').allInnerTexts(),
     view: (title = 'Solution Explorer') => page.locator(`.split-view-view:has(> .pane > .pane-header[aria-label^="${title}"])`).first(),

@@ -119,6 +119,12 @@ test('launchSettings with comments, a URL and quoted arguments', () => {
   assert.equal(p.env.ASPNETCORE_URLS, 'http://localhost:1;http://x');
   assert.equal(p.url, 'http://localhost:1');
   assert.deepEqual(splitArgs('  "" x '), ['', 'x']);
+  assert.deepEqual(splitArgs('say \\"hi\\" c:\\dir'), ['say', '"hi"', 'c:\\dir']);
+  assert.deepEqual(splitArgs('\\"'), ['"']);
+  const more = parseLaunchSettings('{"profiles":{"e":{"commandName":"Executable","executablePath":"x"},"n":{"commandName":"Project"}}}');
+  assert.deepEqual(more.map((x) => x.name), ['e', 'n']);
+  assert.equal(more[1].env.ASPNETCORE_URLS, undefined);
+  assert.equal(more[1].launchBrowser, false);
 });
 
 test('completion context in project files', () => {

@@ -1,4 +1,5 @@
 // Pure text helpers, unit tested.
+import { m } from './l10nKeys';
 export interface Template { name: string; shortName: string; tags: string }
 
 /** Parses the table of `dotnet new list`; column widths come from the dashes line. */
@@ -18,9 +19,9 @@ export function parseTemplates(output: string): Template[] {
 }
 
 export function validName(v: string): string | undefined {
-  if (!v.trim()) return 'Type a name';
-  if (/[<>:"/\\|?*\x00-\x1f]/.test(v)) return 'A name cannot contain < > : " / \\ | ? *';
-  if (/^[.\-]|[. ]$/.test(v)) return 'A name cannot start with "." or "-", or end with "." or a space';
+  if (!v.trim()) return m('Type a name');
+  if (/[<>:"/\\|?*\x00-\x1f]/.test(v)) return m('A name cannot contain < > : " / \\ | ? *');
+  if (/^[.\-]|[. ]$/.test(v)) return m('A name cannot start with "." or "-", or end with "." or a space');
   return undefined;
 }
 

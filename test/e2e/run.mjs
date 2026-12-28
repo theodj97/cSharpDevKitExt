@@ -1,0 +1,189 @@
+// End to end: the packaged .vsix in a real VSCodium, driven through its user interface.
+// Usage: node test/e2e/run.mjs [name filter]
+import fs from 'node:fs';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { start, copyFixture, reinstall } from './harness.mjs';
+
+const only = process.argv[2];
+const scenarios = [];
+const scenario = (name, f) => scenarios.push({ name, f });
+const read = (app, rel) => fs.readFileSync(path.join(app.folder, rel), 'utf8');
+const exists = (app, rel) => fs.existsSync(path.join(app.folder, rel));
+async function until(check, what, timeout = 90000) {
+  const end = Date.now() + timeout;
+  for (;;) {
+    try { const v = await check(); if (v) return v; } catch {}
+    if (Date.now() > end) throw new Error('timed out waiting for ' + what);
+    await new Promise((r) => setTimeout(r, 500));
+  }
+}
+const ready = (app) => until(async () => (await app.page.locator('[role="treeitem"]', { hasText: 'projects · Debug' }).count()) > 0, 'the solution tree');
+const sharpLog = (app) => {
+  const dir = path.resolve('.vscodium-test/data/logs');
+  const file = fs.readdirSync(dir, { recursive: true }).filter((f) => f.endsWith('Sharp Bench.log')).sort().pop();
+  return file ? fs.readFileSync(path.join(dir, file), 'utf8') : '';
+};
+const treeHas = (app, label) => until(async () => (await app.rows()).some((r) => r.trim() === label), `"${label}" in the tree`);
+
+scenario('solution tree', async (app) => {
+  await app.focusSolution();
+  for (const n of ['src', 'App', 'Dependencies', 'Projects', 'tests', 'Web', 'Properties']) await app.expand(n);
+  const rows = (await app.rows()).map((r) => r.trim());
+  for (const n of ['App', 'Lib', 'Web', 'App.XTests', 'App.NTests', 'App.MTests', 'Program.cs', 'launchSettings.json']) assert.ok(rows.includes(n), `missing ${n} in ${rows}`);
+});
+
+scenario('tests: run all, counts match dotnet test', async (app) => {
+  await app.command('Testing: Focus on Test Explorer View');
+  await until(async () => (await app.page.locator('[role="treeitem"]', { hasText: 'App.XTests' }).count()) > 0, 'discovered tests');
+  await app.command('Test: Run All Tests');
+  // 3 frameworks x (Adds, Divides pass; FailsOnPurpose fails; Skipped skipped)
+  await until(async () => (await app.page.locator('text=6/9').count()) > 0, '6 of 9 passed', 180000);
+});
+
+scenario('debug: F5 without launch.json stops on a breakpoint', async (app) => {
+  await app.open('Program.cs App', 6);
+  await app.page.keyboard.press('F9');
+  await app.page.keyboard.press('F5');
+  await app.answer(undefined, { match: '.NET 5+' });
+  await app.answer('App', { match: 'src/App/App.csproj' });
+  await until(async () => (await app.page.locator('text=Paused on breakpoint').count()) > 0, 'the breakpoint', 180000);
+  assert.ok(!exists(app, '.vscode/launch.json'));
+  await app.page.keyboard.press('Shift+F5');
+});
+
+scenario('debug a single test stops on a breakpoint', async (app) => {
+  await app.open('App.XTests CalculatorTests.cs', 8);
+  await app.page.keyboard.press('F9');
+  await until(async () => (await app.page.locator('.testing-run-glyph, [class*="testing-run"]').count()) > 0, 'test glyphs', 120000);
+  await app.command('Test: Debug Test at Cursor');
+  await until(async () => (await app.page.locator('text=Paused on breakpoint').count()) > 0, 'the test breakpoint', 180000);
+  await app.page.keyboard.press('Shift+F5');
+});
+
+scenario('build: a compile error reaches Problems, then clean build passes', async (app) => {
+  const file = path.join(app.folder, 'src/Lib/Calculator.cs');
+  const good = fs.readFileSync(file, 'utf8');
+  fs.writeFileSync(file, good.replace('a + b;', 'a + missing;'));
+  await app.command('.NET: Build');
+  await until(() => /build .*Demo\.slnx exited with [1-9]/.test(sharpLog(app)), 'a failed build', 180000);
+  await app.command('Problems: Focus on Problems View');
+  await until(async () => (await app.page.locator('[role="treeitem"]', { hasText: 'missing' }).count()) > 0, 'the error in Problems');
+  fs.writeFileSync(file, good);
+  await app.command('.NET: Rebuild');
+  await until(() => /rebuild .*Demo\.slnx exited with 0/.test(sharpLog(app)), 'a good rebuild', 180000);
+});
+
+scenario('files and projects: new file, new project, references, remove', async (app) => {
+  await app.open('Program.cs Lib'.replace('Program.cs Lib', 'Calculator.cs'));
+  await app.command('.NET: New File...');
+  await app.answer('class', { match: 'class' });
+  await app.answer('Widget');
+  await until(() => exists(app, 'src/Lib/Widget.cs'), 'Widget.cs');
+  assert.match(read(app, 'src/Lib/Widget.cs'), /namespace Lib[\s\S]*class Widget/);
+
+  await app.command('.NET: New Project...');
+  await app.answer('classlib', { match: 'classlib' });
+  await app.answer('Extra');
+  await app.answer(app.folder + '/src/');
+  await until(() => read(app, 'Demo.slnx').includes('Extra.csproj'), 'Extra in the solution');
+
+  await app.command('.NET: Add Project Reference');
+  await app.answer('Extra', { match: 'src/Extra/Extra.csproj' });
+  const input = app.page.locator('.quick-input-widget .monaco-list-row', { hasText: 'src/Lib/Lib.csproj' });
+  await input.first().waitFor();
+  await input.first().locator('.quick-input-list-checkbox, .monaco-checkbox, input[type="checkbox"]').first().click();
+  await app.page.keyboard.press('Enter');
+  await until(() => /Lib\.csproj/.test(read(app, 'src/Extra/Extra.csproj')), 'the reference');
+
+  await app.command('.NET: Remove Project from Active Solution...');
+  await app.answer('Extra', { match: 'src/Extra/Extra.csproj' });
+  await app.page.getByRole('button', { name: 'Remove', exact: true }).click();
+  await until(() => !read(app, 'Demo.slnx').includes('Extra.csproj'), 'Extra out of the solution');
+  assert.ok(exists(app, 'src/Extra/Extra.csproj') && exists(app, 'src/Extra/Class1.cs'), 'removing must keep the files');
+});
+
+scenario('nuget: add from search, vulnerable marker, remove', async (app) => {
+  const proj = 'src/Lib/Lib.csproj';
+  await app.command('NuGet: Add NuGet Package...');
+  await app.answer('Lib', { match: 'src/Lib/Lib.csproj' });
+  await app.answer('Newtonsoft.Json', { match: 'Newtonsoft.Json' });
+  await app.answer('12.0.1', { match: '12.0.1' });
+  await until(() => /Newtonsoft\.Json" Version="12\.0\.1"/.test(read(app, proj)), 'the package reference');
+  await app.focusSolution();
+  for (const n of ['src', 'Lib', 'Dependencies', 'Packages']) await app.expand(n);
+  await until(async () => (await app.view().locator('.codicon-warning').count()) > 0, 'the vulnerable marker', 120000);
+  await app.shot('nuget-vulnerable');
+  await app.command('NuGet: Remove NuGet Package...');
+  await app.answer('Lib', { match: 'src/Lib/Lib.csproj' });
+  await app.answer('Newtonsoft', { match: 'Newtonsoft.Json' });
+  await until(() => !read(app, proj).includes('Newtonsoft'), 'the package removed');
+});
+
+scenario('secrets, health check, msbuild completion', async (app) => {
+  await app.command('.NET: Manage User Secrets');
+  await app.answer('App', { match: 'src/App/App.csproj' });
+  await until(() => read(app, 'src/App/App.csproj').includes('UserSecretsId'), 'the secrets id');
+  await until(async () => (await app.page.locator('.tab', { hasText: 'secrets.json' }).count()) > 0, 'secrets.json open');
+  const id = /<UserSecretsId>([^<]+)</.exec(read(app, 'src/App/App.csproj'))[1];
+  fs.rmSync(path.join(process.env.HOME, '.microsoft/usersecrets', id), { recursive: true, force: true });
+
+  await app.command('C#: Check Health');
+  const frame = app.page.frameLocator('iframe.webview').frameLocator('iframe#active-frame');
+  await frame.locator('text=Everything looks good').waitFor({ timeout: 90000 });
+  await app.shot('health');
+
+  await app.open('App.csproj');
+  await app.page.locator('.monaco-editor .view-line', { hasText: '<Nullable>' }).click();
+  await app.page.keyboard.press('End');
+  await app.page.keyboard.press('Enter');
+  await app.page.keyboard.type('<Treat');
+  await app.page.locator('.suggest-widget .monaco-list-row', { hasText: 'TreatWarningsAsErrors' }).first().waitFor({ timeout: 30000 });
+  await app.shot('msbuild-completion');
+});
+
+scenario('publish and run without debugging', async (app) => {
+  await app.command('Debug: Start without Debugging');
+  if (await app.quickOpen()) await app.answer('App', { match: 'src/App/App.csproj' });
+  await until(async () => (await app.page.locator('.xterm-rows', { hasText: 'Total: 6' }).count()) > 0 || /Total: 6/.test(await app.page.locator('.terminal').first().innerText()), 'the program output', 120000);
+});
+
+scenario('coverage', async (app) => {
+  await app.command('Testing: Focus on Test Explorer View');
+  await until(async () => (await app.page.locator('[role="treeitem"]', { hasText: 'App.XTests' }).count()) > 0, 'discovered tests');
+  await app.command('Test: Run All Tests with Coverage');
+  await until(async () => (await app.page.locator('[role="treeitem"]', { hasText: 'Calculator.cs' }).count()) > 0, 'coverage for Calculator.cs', 180000);
+  await app.shot('coverage');
+});
+
+scenario('no solution: the view says what to do', async (app) => {
+  await app.focusSolution();
+  await app.view().locator('text=New Project').first().waitFor({ timeout: 30000 });
+  await app.shot('empty');
+});
+
+reinstall();
+let failed = 0;
+for (const [i, s] of scenarios.entries()) {
+  if (only && !s.name.includes(only)) continue;
+  let folder;
+  if (s.name.startsWith('no solution')) { folder = copyFixture(); for (const f of fs.readdirSync(folder)) fs.rmSync(path.join(folder, f), { recursive: true }); }
+  else {
+    folder = copyFixture();
+    fs.rmSync(path.join(folder, 'DemoClassic.sln'));
+    execFileSync('dotnet', ['restore', 'Demo.slnx'], { cwd: folder, stdio: 'ignore' });
+  }
+  const app = await start(folder);
+  const t = Date.now();
+  try {
+    if (!s.name.startsWith('no solution')) await ready(app); else await app.sleep(8000);
+    await s.f(app);
+    console.log(`PASS ${s.name} (${Math.round((Date.now() - t) / 1000)}s)`);
+  } catch (e) {
+    failed++;
+    console.log(`FAIL ${s.name}: ${e.message.split('\n')[0]}`);
+    await app.shot(`fail-${i}`);
+  } finally { await app.stop(); }
+}
+process.exit(failed ? 1 : 0);

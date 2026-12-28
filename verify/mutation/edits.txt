@@ -1,0 +1,41 @@
+$ node --test --import tsx verify/check-edits.ts
+mutate edits
+files src/edits.ts
+planted 16 of 66 possible edits (sampled, seed 1, at most 16).
+killed    10. The check failed on a planted defect.
+survived  6. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     10 of 16 caught of the defects that ran, 62.5%.
+
+survivors. Each is a defect the check did not notice.
+  src/edits.ts:7  word: 'add' becomes 'package'
+  src/edits.ts:7  word: 'package' becomes 'sln'
+  src/edits.ts:7  word: 'package' becomes 'add'
+  src/edits.ts:7  word: '--version' becomes 'package'
+  src/edits.ts:8  word: 'remove' becomes 'package'
+  src/edits.ts:8  word: 'package' becomes 'remove'
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    src/edits.ts:3  word: 'add' becomes '--version'. exit 1
+  killed    src/edits.ts:4  word: 'remove' becomes 'sln'. exit 1
+  killed    src/edits.ts:4  word: 'remove' becomes '--version'. exit 1
+  killed    src/edits.ts:5  word: 'add' becomes 'reference'. exit 1
+  killed    src/edits.ts:5  word: 'add' becomes 'package'. exit 1
+  killed    src/edits.ts:5  word: 'reference' becomes 'package'. exit 1
+  killed    src/edits.ts:5  word: 'reference' becomes '--version'. exit 1
+  killed    src/edits.ts:6  word: 'remove' becomes 'add'. exit 1
+  killed    src/edits.ts:6  word: 'reference' becomes 'sln'. exit 1
+  killed    src/edits.ts:6  word: 'reference' becomes 'remove'. exit 1
+  survived  src/edits.ts:7  word: 'add' becomes 'package'
+  survived  src/edits.ts:7  word: 'package' becomes 'sln'
+  survived  src/edits.ts:7  word: 'package' becomes 'add'
+  survived  src/edits.ts:7  word: '--version' becomes 'package'
+  survived  src/edits.ts:8  word: 'remove' becomes 'package'
+  survived  src/edits.ts:8  word: 'package' becomes 'remove'

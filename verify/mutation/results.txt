@@ -1,0 +1,77 @@
+$ node --test --import tsx test/unit/pure.test.ts
+mutate results
+files src/tests/discover.ts
+planted 40 of 210 possible edits (sampled, seed 1, at most 40).
+killed    22. The check failed on a planted defect.
+survived  18. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     22 of 40 caught of the defects that ran, 55%.
+
+survivors. Each is a defect the check did not notice.
+  src/tests/discover.ts:11  word: '_' becomes 'struct'
+  src/tests/discover.ts:11  word: '_' becomes 'record'
+  src/tests/discover.ts:18  number: 0 becomes 1
+  src/tests/discover.ts:21  word: 'other' becomes '_'
+  src/tests/discover.ts:22  word: 'namespace' becomes 'struct'
+  src/tests/discover.ts:22  word: 'class' becomes 'namespace'
+  src/tests/discover.ts:22  word: 'class' becomes 'record'
+  src/tests/discover.ts:32  condition: t === '[' becomes false
+  src/tests/discover.ts:34  logic: && becomes ||
+  src/tests/discover.ts:34  compare: === becomes !==
+  src/tests/discover.ts:34  compare: === becomes !==
+  src/tests/discover.ts:40  operand: delete && t !== 'struct'
+  src/tests/discover.ts:40  word: 'class' becomes 'other'
+  src/tests/discover.ts:40  word: 'class' becomes 'struct'
+  src/tests/discover.ts:40  word: 'struct' becomes 'other'
+  src/tests/discover.ts:45  word: 'record' becomes '_'
+  src/tests/discover.ts:45  logic: || becomes &&
+  src/tests/discover.ts:49  operand: delete && /^[A-Za-z_@]\w*$/.test(previous)
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  survived  src/tests/discover.ts:11  word: '_' becomes 'struct'
+  survived  src/tests/discover.ts:11  word: '_' becomes 'record'
+  survived  src/tests/discover.ts:18  number: 0 becomes 1
+  survived  src/tests/discover.ts:21  word: 'other' becomes '_'
+  survived  src/tests/discover.ts:22  word: 'namespace' becomes 'struct'
+  survived  src/tests/discover.ts:22  word: 'class' becomes 'namespace'
+  survived  src/tests/discover.ts:22  word: 'class' becomes 'record'
+  killed    src/tests/discover.ts:24  number: 0 becomes 1. exit 1
+  killed    src/tests/discover.ts:30  compare: === becomes !==. exit 1
+  killed    src/tests/discover.ts:31  compare: === becomes !==. exit 1
+  survived  src/tests/discover.ts:32  condition: t === '[' becomes false
+  killed    src/tests/discover.ts:33  condition: t === ']' becomes true. exit 1
+  killed    src/tests/discover.ts:33  condition: t === ']' becomes false. exit 1
+  killed    src/tests/discover.ts:33  compare: === becomes !==. exit 1
+  survived  src/tests/discover.ts:34  logic: && becomes ||
+  survived  src/tests/discover.ts:34  compare: === becomes !==
+  survived  src/tests/discover.ts:34  compare: === becomes !==
+  killed    src/tests/discover.ts:40  condition: t !== 'class' && t !== 'struct' becomes false. exit 1
+  survived  src/tests/discover.ts:40  operand: delete && t !== 'struct'
+  survived  src/tests/discover.ts:40  word: 'class' becomes 'other'
+  survived  src/tests/discover.ts:40  word: 'class' becomes 'struct'
+  survived  src/tests/discover.ts:40  word: 'struct' becomes 'other'
+  killed    src/tests/discover.ts:44  word: 'namespace' becomes 'other'. exit 1
+  killed    src/tests/discover.ts:45  condition: t === 'class' || t === 'record' || t === 'struct' becomes true. exit 1
+  killed    src/tests/discover.ts:45  condition: t === 'class' || t === 'record' || t === 'struct' becomes false. exit 1
+  killed    src/tests/discover.ts:45  word: 'class' becomes '_'. exit 1
+  killed    src/tests/discover.ts:45  logic: || becomes &&. exit 1
+  survived  src/tests/discover.ts:45  word: 'record' becomes '_'
+  survived  src/tests/discover.ts:45  logic: || becomes &&
+  killed    src/tests/discover.ts:45  condition: previous !== ':' && previous !== ',' becomes false. exit 1
+  killed    src/tests/discover.ts:45  compare: !== becomes ===. exit 1
+  killed    src/tests/discover.ts:46  number: 1 becomes 0. exit 1
+  killed    src/tests/discover.ts:47  compare: === becomes !==. exit 1
+  survived  src/tests/discover.ts:49  operand: delete && /^[A-Za-z_@]\w*$/.test(previous)
+  killed    src/tests/discover.ts:49  logic: && becomes ||. exit 1
+  killed    src/tests/discover.ts:52  word: 'namespace' becomes 'record'. exit 1
+  killed    src/tests/discover.ts:53  word: 'class' becomes 'namespace'. exit 1
+  killed    src/tests/discover.ts:61  condition: t === '}' becomes true. exit 1
+  killed    src/tests/discover.ts:62  condition: t === ';' becomes false. exit 1
+  killed    src/tests/discover.ts:63  word: 'namespace' becomes 'class'. exit 1
