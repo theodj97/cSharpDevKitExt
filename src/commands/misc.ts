@@ -69,7 +69,7 @@ export function registerMiscCommands(ws: Workspace, tests: Tests) {
     const file = secretsFile(m.userSecretsId);
     if (!fs.existsSync(file)) {
       fs.mkdirSync(path.dirname(file), { recursive: true });
-      fs.writeFileSync(file, '{\n  // "Section:Key": "value"\n}\n', { mode: 0o600 });
+      fs.writeFileSync(file, '{}\n', { mode: 0o600 });
     }
     await vscode.window.showTextDocument(vscode.Uri.file(file));
   });
