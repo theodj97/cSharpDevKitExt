@@ -71,6 +71,8 @@ export class Workspace {
       const rel = path.relative(folder.uri.fsPath, file);
       if (c.get('defaultSolution') !== rel) {
         await c.update('defaultSolution', rel, vscode.ConfigurationTarget.Workspace).then(undefined, (e) => trace(String(e)));
+        // The server is still reading the changed setting; restarting on top of that shows an error.
+        await new Promise((r) => setTimeout(r, 3000));
         await vscode.commands.executeCommand('dotnet.restartServer').then(undefined, () => undefined);
       }
     }

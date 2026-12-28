@@ -54,3 +54,14 @@ ts	id	event	commit	hash	note	result
 2026-12-28T15:12:46Z	edits	sync	069fa7b	97c9ff93167919b8	abstract classes skipped in discovery, covered by a new unit test; check passes	holds
 2026-12-28T15:12:46Z	results	sync	069fa7b	30b3b7283fe2a1e9	abstract classes skipped in discovery, covered by a new unit test; check passes	holds
 2026-12-28T15:12:46Z	parsing	sync	069fa7b	943fa6d3a7b37f0d	abstract classes skipped in discovery, covered by a new unit test; check passes	holds
+2026-12-28T16:03:53Z	edits	run	a29a9ff	97c9ff93167919b8	exit 1, 15.1 s	broken
+2026-12-28T16:04:08Z	results	run	a29a9ff	3d31909ebae479d0	exit 0, 0.1 s	holds
+2026-12-28T16:04:08Z	parsing	run	a29a9ff	943fa6d3a7b37f0d	exit 0, 0.1 s	holds
+2026-12-28T16:04:09Z	results	sync	a29a9ff	3d31909ebae479d0	test filter keeps only the exact-name form, unit test updated; check passes	holds
+2026-12-28T16:04:09Z	parsing	sync	a29a9ff	943fa6d3a7b37f0d	test filter keeps only the exact-name form, unit test updated; check passes	holds
+2026-12-28T16:22:40Z	edits	run	a29a9ff	97c9ff93167919b8	exit 0, 16.3 s	holds
+2026-12-28T16:22:57Z	results	run	a29a9ff	3d31909ebae479d0	exit 0, 0.1 s	holds
+2026-12-28T16:22:57Z	parsing	run	a29a9ff	943fa6d3a7b37f0d	exit 0, 0.2 s	holds
+2026-12-28T16:22:57Z	edits	sync	a29a9ff	97c9ff93167919b8	rerun without filter uses a fresh temp results folder; checks pass	holds
+2026-12-28T16:22:57Z	results	sync	a29a9ff	3d31909ebae479d0	rerun without filter uses a fresh temp results folder; checks pass	holds
+2026-12-28T16:22:57Z	parsing	sync	a29a9ff	943fa6d3a7b37f0d	rerun without filter uses a fresh temp results folder; checks pass	holds

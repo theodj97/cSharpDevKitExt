@@ -98,6 +98,12 @@ scenario('tests: inherited tests and derived attributes are never dropped', asyn
   await app.sleep(8000);
   assert.ok((await inherited().count()) > 0, 'the inherited test vanished after a save');
   assert.match(await inherited().first().getAttribute('aria-label'), /fail/i);
+  // Deleted from the source: the next run takes it off the list, even though other tests still fail.
+  const extra = path.join(app.folder, 'tests/App.XTests/Extra.cs');
+  fs.writeFileSync(extra, fs.readFileSync(extra, 'utf8').replace(/\[Fact\] public void FromBase\(\)[^;]*;/, ''));
+  await app.sleep(3000);
+  await app.command('Test: Run All Tests');
+  await until(async () => (await inherited().count()) === 0, 'the deleted test to leave the list', 180000);
 }, {
   prepare: (folder) => fs.writeFileSync(path.join(folder, 'tests/App.XTests/Extra.cs'), `using Xunit;
 namespace App.XTests;
@@ -130,6 +136,59 @@ scenario('"Open Without a Solution" is remembered after a reload', async (app) =
   await app.focusSolution();
   await until(async () => (await workspace().count()) > 0, 'workspace mode after the reload');
 });
+
+// The summary of the last run in the Testing view, such as "1/1".
+const counted = (app, text) => until(async () => (await app.page.locator(`text=${text}`).count()) > 0, `${text} passed`, 180000);
+
+scenario('tests: one test runs and debugs in each framework', async (app) => {
+  for (const [p, line] of [['X', 8], ['N', 9], ['M', 9]]) {
+    await app.open(`App.${p}Tests CalculatorTests.cs`, line);
+    await app.command('Testing: Focus on Test Explorer View');
+    await app.open(`App.${p}Tests CalculatorTests.cs`, line);
+    await until(async () => (await app.page.locator('[class*="testing-run"]').count()) > 0, 'test glyphs', 120000);
+    await app.command('Test: Run Test at Cursor');
+    await counted(app, '1/1');
+    await app.sleep(1000);
+  }
+  await app.open('App.NTests CalculatorTests.cs', 9);
+  await app.page.keyboard.press('F9');
+  await app.command('Test: Debug Test at Cursor');
+  await until(async () => (await app.page.locator('.debug-top-stack-frame-column, .codicon-debug-stackframe, .codicon-debug-breakpoint-stackframe').count()) > 0, 'the NUnit breakpoint', 180000);
+  await app.page.keyboard.press('Shift+F5');
+  await until(() => testProcesses(app) <= 0, 'the NUnit test processes to end after Stop', 60000);
+});
+
+scenario('tests: an NUnit fixture with arguments reports its failure', async (app) => {
+  await app.command('Testing: Focus on Test Explorer View');
+  await app.open('App.NTests Fx.cs', 5);
+  await until(async () => (await app.page.locator('[class*="testing-run"]').count()) > 0, 'test glyphs', 120000);
+  await app.command('Test: Run Test at Cursor');
+  await counted(app, '0/1');
+}, {
+  prepare: (folder) => fs.writeFileSync(path.join(folder, 'tests/App.NTests/Fx.cs'), `using NUnit.Framework;
+namespace App.NTests;
+[TestFixture(1)] [TestFixture(2)]
+public class Fx(int a) {
+  [Test] public void Param() => Assert.That(a, Is.EqualTo(1));
+}
+`),
+});
+
+scenario('switching solution shows no error', async (app) => {
+  // Watch twice a second: the toast does not stay.
+  await app.open('Calculator.cs');
+  await app.sleep(15000);
+  const seen = new Set();
+  const watch = setInterval(() => app.notifications().then((n) => n.forEach((x) => seen.add(x)), () => {}), 500);
+  try {
+    await app.command('.NET: Switch Solution');
+    await app.answer('Other', { match: 'Other.slnx' });
+    await app.focusSolution();
+    await until(async () => (await app.page.locator('[role="treeitem"]', { hasText: 'Other' }).count()) > 0, 'the other solution');
+    await app.sleep(25000);
+  } finally { clearInterval(watch); }
+  assert.deepEqual([...seen].filter((n) => /fail|error/i.test(n)), []);
+}, { prepare: (folder) => fs.copyFileSync(path.join(folder, 'Demo.slnx'), path.join(folder, 'Other.slnx')) });
 
 scenario('build: a compile error reaches Problems, then clean build passes', async (app) => {
   const file = path.join(app.folder, 'src/Lib/Calculator.cs');

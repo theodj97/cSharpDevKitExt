@@ -44,11 +44,14 @@ export function failureLocation(stack: string): { file: string; line: number } |
 
 const escapeFilter = (s: string) => s.replace(/[\\()&|=!~]/g, '\\$&');
 
-/** `dotnet test --filter` for classes and methods. Methods also match their theory cases. */
+/**
+ * `dotnet test --filter` for classes and methods. A method's name also matches its theory cases.
+ * No `~Method\(` form: the NUnit adapter dies with "Insufficient memory" on it.
+ */
 export function testFilter(classes: string[], methods: string[]): string {
   return [
     ...classes.map((c) => `FullyQualifiedName~${escapeFilter(c)}.`),
-    ...methods.flatMap((m) => [`FullyQualifiedName=${escapeFilter(m)}`, `FullyQualifiedName~${escapeFilter(m + '(')}`]),
+    ...methods.map((m) => `FullyQualifiedName=${escapeFilter(m)}`),
   ].join('|');
 }
 

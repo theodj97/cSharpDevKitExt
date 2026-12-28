@@ -100,10 +100,19 @@ export class Tests {
     return this.ws.context.workspaceState.get<string[]>(`unlisted:${project}`, []);
   }
 
+  private forget(project: string, fqn: string) {
+    this.controller.items.get(project)?.children.forEach((ns) => ns.children.forEach((cls) => {
+      cls.children.delete(`${project}|${fqn}`);
+      if (!cls.children.size) ns.children.delete(cls.id);
+    }));
+  }
+
   /** A whole run says what still exists; a partial one can only add to what is known. */
   private async remember(project: string, added: vscode.TestItem[], results: TrxResult[], whole: boolean) {
     const reported = new Set(results.map((r) => r.fqn));
-    const before = this.remembered(project).filter((fqn) => !whole || reported.has(fqn));
+    const known = this.remembered(project);
+    const before = known.filter((fqn) => !whole || reported.has(fqn));
+    for (const gone of known.filter((fqn) => !before.includes(fqn))) this.forget(project, gone);
     await this.ws.context.workspaceState.update(`unlisted:${project}`, [...new Set([...before, ...added.map((i) => this.data.get(i)!.fqn)])]);
   }
 
@@ -200,7 +209,7 @@ export class Tests {
   private async runProject(testRun: vscode.TestRun, m: ProjectModel, items: vscode.TestItem[], wanted: vscode.TestItem[], excluded: Set<vscode.TestItem>,
     token: vscode.CancellationToken, mode: string, say: (s: string) => void) {
     await vscode.workspace.saveAll(false);
-    const results = fs.mkdtempSync(path.join(os.tmpdir(), 'sharpbench-'));
+    let results = fs.mkdtempSync(path.join(os.tmpdir(), 'sharpbench-'));
     const args = ['test', m.file, '-c', this.ws.configuration, '--logger', 'trx', '--results-directory', results];
     const whole = !excluded.size && items.some((i) => this.data.get(i)!.kind === 'project');
     if (!whole) {
@@ -229,14 +238,32 @@ export class Tests {
       say(t('Some target runtimes of {0} are not installed; running the tests on {1}.', m.name, framework) + '\n');
     }
 
-    const code = await this.spawnTest(args, m.dir, token, mode === 'debug', say);
+    let noMatch = false;
+    const hear = (s: string) => { noMatch ||= s.includes('No test matches'); say(s); };
+    const attempt = async (dir: string) => {
+      const code = await this.spawnTest(args, m.dir, token, mode === 'debug', hear);
+      const files = walk(dir);
+      return { code, files, parsed: files.filter((f) => f.endsWith('.trx')).flatMap((f) => parseTrx(fs.readFileSync(f, 'utf8'))) };
+    };
+    let { code, files, parsed } = await attempt(results);
+    // Some tests cannot be named in a filter (an NUnit fixture with arguments is "Fx(1).Test"): run them all instead.
+    // Stopping the debugger leaves no results and no such message, so it never starts the tests again.
+    const filter = args.indexOf('--filter');
+    const reported = new Set(parsed.map((r) => r.fqn));
+    const unmatched = filter >= 0 && wanted.some((w) => !reported.has(this.data.get(w)!.fqn));
+    if (unmatched && !token.isCancellationRequested && (noMatch || (mode !== 'debug' && parsed.length > 0))) {
+      say(t('Some tests could not be selected by name; running every test of {0}.', m.name) + '\n');
+      args.splice(filter, 2);
+      fs.rmSync(results, { recursive: true, force: true });
+      results = fs.mkdtempSync(path.join(os.tmpdir(), 'sharpbench-'));
+      args[args.indexOf('--results-directory') + 1] = results;
+      ({ code, files, parsed } = await attempt(results));
+    }
     if (token.isCancellationRequested) return void wanted.forEach((w) => testRun.skipped(w));
-
-    const files = walk(results);
-    const parsed = files.filter((f) => f.endsWith('.trx')).flatMap((f) => parseTrx(fs.readFileSync(f, 'utf8')));
     const added = this.unlisted(testRun, m.file, parsed);
     this.report(testRun, [...wanted, ...added], parsed, code);
-    await this.remember(m.file, added, parsed, whole && parsed.length > 0 && code === 0);
+    // Results with a failure in them are a finished run too; a broken build or host leaves none.
+    await this.remember(m.file, added, parsed, whole && parsed.length > 0 && (code === 0 || parsed.some((r) => r.outcome === 'failed')));
     if (mode === 'coverage') this.addCoverage(testRun, files.filter((f) => f.endsWith('cobertura.xml')), m, say);
     else fs.rmSync(results, { recursive: true, force: true });
   }
