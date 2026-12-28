@@ -140,3 +140,22 @@ test('NuGet JSON and version order', () => {
   assert.deepEqual([...parseVulnerable('{"projects":[{"frameworks":[{"topLevelPackages":[{"id":"A","vulnerabilities":[{}]},{"id":"B"}]}]}]}')], ['a']);
   assert.equal(parsePackageSearch('warn\n{"searchResult":[{"sourceName":"s","packages":[{"id":"A","version":"1.0.0"}]}]}')[0].version, '1.0.0');
 });
+
+test('discovery handles file-scoped namespaces, records, structs, generic constraints and indexers', () => {
+  const src = `namespace N.M;
+public record class R { [Fact] public void InRecordClass() {} }
+public record struct S { [Fact] public void InRecordStruct() {} }
+public struct T { [Fact] public void InStruct() {} }
+public record U(int A) { [Theory] [InlineData(1)] public void InRecord<TValue>(int a) where TValue : class, new() {} }
+public class V<TItem> where TItem : struct {
+  public int[] Values = new int[2];
+  public int this[int i] { get => Values[i]; }
+  [Fact, System.Obsolete] public void After() {}
+  [Xunit.Fact] public void Qualified() {}
+}
+public class W { public void NotATest() {} }`;
+  assert.deepEqual(discoverTests(src).map((t) => [classFqn(t), t.method, t.line, t.theory]), [
+    ['N.M.R', 'InRecordClass', 1, false], ['N.M.S', 'InRecordStruct', 2, false], ['N.M.T', 'InStruct', 3, false],
+    ['N.M.U', 'InRecord', 4, true], ['N.M.V', 'After', 8, false], ['N.M.V', 'Qualified', 9, false],
+  ]);
+});

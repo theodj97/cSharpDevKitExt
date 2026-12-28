@@ -12,7 +12,8 @@ export function strip(src: string): string {
 }
 
 export function discoverTests(source: string): SourceTest[] {
-  const code = strip(source);
+  // "Name<T>(" declares a generic method: drop the type parameters so the name sits next to "(".
+  const code = strip(source).replace(/\b([A-Za-z_]\w*)\s*<(?:[^<>;(){}\n]|<[^<>;(){}\n]*>)*>(?=\s*\()/g, '$1');
   const tokens = code.matchAll(/\[|\]|\{|\}|;|\(|\)|=>|=|\b(?:namespace|class|record|struct)\b|[A-Za-z_@][\w]*(?:\s*\.\s*[A-Za-z_@]\w*)*|\S/g);
   const out: SourceTest[] = [];
   let line = 0, last = 0;
