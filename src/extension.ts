@@ -1,0 +1,87 @@
+import * as vscode from 'vscode';
+import * as path from 'node:path';
+import * as fs from 'node:fs';
+import { Workspace } from './state';
+import { SolutionTree, Node } from './tree';
+import { registerSolutionCommands } from './commands/solution';
+import { registerBuildCommands } from './commands/build';
+import { registerDebugCommands } from './commands/debug';
+import { registerNuGetCommands } from './commands/nuget';
+import { registerMiscCommands } from './commands/misc';
+import { Tests } from './tests/controller';
+import { registerMsbuildLanguage } from './msbuildLang';
+import { run, trace } from './dotnet';
+
+export async function activate(context: vscode.ExtensionContext) {
+  const ws = new Workspace(context);
+  const tree = new SolutionTree(ws);
+  const view = vscode.window.createTreeView<Node>('sharpbench.solutionExplorer', { treeDataProvider: tree, showCollapseAll: false });
+  context.subscriptions.push(view, ws.problems);
+
+  registerSolutionCommands(ws, tree, view);
+  registerBuildCommands(ws);
+  registerDebugCommands(ws);
+  const nuget = registerNuGetCommands(ws, tree);
+  const tests = new Tests(ws);
+  registerMiscCommands(ws, tests);
+  registerMsbuildLanguage(context);
+  watch(ws);
+  trackActiveEditor(ws);
+
+  await ws.initialize();
+  void tests.refresh();
+  if (ws.solution) void nuget.checkAll().catch((e) => trace(String(e)));
+  const sdk = await run(['--version'], { quiet: true });
+  if (sdk.code !== 0 && ws.solution && !vscode.workspace.getConfiguration('dotnet').get('suppressSdkInstallView', true)) {
+    void vscode.commands.executeCommand('sharpbench.checkHealth');
+  } else if (sdk.code !== 0) {
+    const open = vscode.l10n.t('C# Health Check');
+    void vscode.window.showErrorMessage(vscode.l10n.t('The .NET SDK was not found. Install it, or set "dotnet.projectSdkPath" to the dotnet executable.'), open)
+      .then((a) => a && vscode.commands.executeCommand('sharpbench.checkHealth'));
+  }
+  return { workspace: ws, tree, tests };
+}
+
+/** Keeps the tree in step with files on disk. */
+function watch(ws: Workspace) {
+  let timer: NodeJS.Timeout | undefined;
+  let structural = false;
+  const later = (uri: vscode.Uri, changed: boolean) => {
+    const f = uri.fsPath;
+    if (/[\\/](bin|obj|node_modules|\.git)([\\/]|$)/.test(f)) return;
+    const project = /\.(sln|slnx|slnf|csproj|fsproj|vbproj|props|targets)$/i.test(f);
+    // Editing a source file does not change the tree.
+    if (changed && !project) return;
+    structural ||= project;
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      const reload = structural;
+      structural = false;
+      if (reload) void ws.reload(); else ws.refresh();
+    }, 700);
+  };
+  const w = vscode.workspace.createFileSystemWatcher('**/*');
+  w.onDidCreate((u) => later(u, false));
+  w.onDidDelete((u) => later(u, false));
+  w.onDidChange((u) => later(u, true));
+  ws.context.subscriptions.push(w, vscode.workspace.onDidChangeConfiguration((e) => {
+    if (e.affectsConfiguration('dotnet.projectSdkPath') || e.affectsConfiguration('dotnet.testWindow')) ws.refresh();
+  }));
+}
+
+/** Context keys behind the editor title buttons for files outside the open solution. */
+function trackActiveEditor(ws: Workspace) {
+  const update = async () => {
+    const file = vscode.window.activeTextEditor?.document.uri;
+    let outside = false;
+    if (file?.scheme === 'file' && /\.(cs|csproj)$/i.test(file.fsPath) && ws.solution?.file && !ws.projectOf(file.fsPath)) {
+      for (let dir = path.dirname(file.fsPath); dir !== path.dirname(dir); dir = path.dirname(dir)) {
+        try { if (fs.readdirSync(dir).some((n) => n.endsWith('.csproj'))) { outside = true; break; } } catch { break; }
+      }
+    }
+    await vscode.commands.executeCommand('setContext', 'sharpbench.activeFileOutsideSolution', outside);
+  };
+  ws.context.subscriptions.push(vscode.window.onDidChangeActiveTextEditor(update), ws.onDidChange(update));
+}
+
+export function deactivate() {}

@@ -1,0 +1,7 @@
+{
+  "comments": { "blockComment": ["<!--", "-->"] },
+  "brackets": [["<!--", "-->"], ["<", ">"], ["(", ")"], ["{", "}"]],
+  "autoClosingPairs": [["(", ")"], ["{", "}"], ["\"", "\""], ["'", "'"], { "open": "<!--", "close": " -->" }],
+  "surroundingPairs": [["\"", "\""], ["'", "'"], ["(", ")"], ["<", ">"]],
+  "onEnterRules": [{ "beforeText": "<([A-Za-z_][\\w.-]*)[^/>]*>$", "afterText": "^</", "action": { "indent": "indentOutdent" } }]
+}

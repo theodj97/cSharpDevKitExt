@@ -23,5 +23,1035 @@
     "playwright": "^1.66.1",
     "tsx": "^4.23.16",
     "typescript": "^7.1.2"
+  },
+  "description": "%description%",
+  "categories": [
+    "Programming Languages",
+    "Testing",
+    "Debuggers"
+  ],
+  "icon": "media/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "local"
+  },
+  "l10n": "./l10n",
+  "extensionDependencies": [
+    "muhammad-sammy.csharp"
+  ],
+  "extensionKind": [
+    "workspace"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "%untrusted%"
+    },
+    "virtualWorkspaces": false
+  },
+  "activationEvents": [
+    "workspaceContains:**/*.{sln,slnx,csproj}",
+    "onLanguage:csharp",
+    "onDebugResolve:dotnet",
+    "onDebugInitialConfigurations",
+    "onDebugDynamicConfigurations:dotnet",
+    "onTaskType:dotnet"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "sharpbench.openSolution",
+        "title": "%cmd.openSolution%",
+        "category": ".NET",
+        "icon": "$(folder-opened)"
+      },
+      {
+        "command": "sharpbench.openWorkspaceMode",
+        "title": "%cmd.openWorkspaceMode%",
+        "category": ".NET",
+        "icon": "$(folder)"
+      },
+      {
+        "command": "sharpbench.resolveDegradedEditor",
+        "title": "%cmd.resolveDegradedEditor%",
+        "category": ".NET",
+        "icon": "$(debug-restart)"
+      },
+      {
+        "command": "sharpbench.showFailedProjectInDoctor",
+        "title": "%cmd.showFailedProjectInDoctor%",
+        "category": ".NET",
+        "icon": "$(warning)"
+      },
+      {
+        "command": "sharpbench.addNewProject",
+        "title": "%cmd.addNewProject%",
+        "category": ".NET",
+        "icon": "$(new-folder)"
+      },
+      {
+        "command": "sharpbench.addNewProjectFromNewFileMenu",
+        "title": "%cmd.addNewProjectFromNewFileMenu%"
+      },
+      {
+        "command": "sharpbench.addNewProjectToFolder",
+        "title": "%cmd.addNewProjectToFolder%"
+      },
+      {
+        "command": "sharpbench.addNewFile",
+        "title": "%cmd.addNewFile%",
+        "category": ".NET",
+        "icon": "$(new-file)"
+      },
+      {
+        "command": "sharpbench.addNewFileFromNewFileMenu",
+        "title": "%cmd.addNewFileFromNewFileMenu%"
+      },
+      {
+        "command": "sharpbench.addNewFileToFolder",
+        "title": "%cmd.addNewFileToFolder%"
+      },
+      {
+        "command": "sharpbench.addProjectReference",
+        "title": "%cmd.addProjectReference%",
+        "category": ".NET",
+        "icon": "$(add)"
+      },
+      {
+        "command": "sharpbench.removeProjectReference",
+        "title": "%cmd.removeProjectReference%",
+        "category": ".NET",
+        "icon": "$(close)"
+      },
+      {
+        "command": "sharpbench.addExistingProject",
+        "title": "%cmd.addExistingProject%",
+        "category": ".NET"
+      },
+      {
+        "command": "sharpbench.removeProject",
+        "title": "%cmd.removeProject%",
+        "category": ".NET"
+      },
+      {
+        "command": "sharpbench.addProjectToSolutionFromExplorer",
+        "title": "%cmd.addProjectToSolutionFromExplorer%",
+        "category": ".NET"
+      },
+      {
+        "command": "sharpbench.addLinkedFile",
+        "title": "%cmd.addLinkedFile%",
+        "category": ".NET"
+      },
+      {
+        "command": "sharpbench.buildSolution",
+        "title": "%cmd.buildSolution%",
+        "category": ".NET",
+        "icon": "$(tools)"
+      },
+      {
+        "command": "sharpbench.rebuildSolution",
+        "title": "%cmd.rebuildSolution%",
+        "category": ".NET"
+      },
+      {
+        "command": "sharpbench.cleanSolution",
+        "title": "%cmd.cleanSolution%",
+        "category": ".NET"
+      },
+      {
+        "command": "sharpbench.restoreSolution",
+        "title": "%cmd.restoreSolution%",
+        "category": ".NET"
+      },
+      {
+        "command": "sharpbench.publish",
+        "title": "%cmd.publish%",
+        "category": ".NET"
+      },
+      {
+        "command": "sharpbench.buildFolder",
+        "title": "%cmd.buildFolder%",
+        "category": ".NET"
+      },
+      {
+        "command": "sharpbench.rebuildFolder",
+        "title": "%cmd.rebuildFolder%",
+        "category": ".NET"
+      },
+      {
+        "command": "sharpbench.cleanFolder",
+        "title": "%cmd.cleanFolder%",
+        "category": ".NET"
+      },
+      {
+        "command": "sharpbench.restoreFolder",
+        "title": "%cmd.restoreFolder%",
+        "category": ".NET"
+      },
+      {
+        "command": "sharpbench.publishFolder",
+        "title": "%cmd.publishFolder%",
+        "category": ".NET"
+      },
+      {
+        "command": "sharpbench.cancelBuild",
+        "title": "%cmd.cancelBuild%",
+        "category": ".NET",
+        "icon": "$(debug-stop)"
+      },
+      {
+        "command": "sharpbench.debug.hotReload",
+        "title": "%cmd.debug.hotReload%",
+        "category": "Debug",
+        "icon": "$(flame)"
+      },
+      {
+        "command": "sharpbench.debug.showHotReloadPanel",
+        "title": "%cmd.debug.showHotReloadPanel%",
+        "category": "Debug"
+      },
+      {
+        "command": "sharpbench.debug.projectDebugLaunch",
+        "title": "%cmd.debug.projectDebugLaunch%",
+        "category": "Debug",
+        "icon": "$(debug-alt)"
+      },
+      {
+        "command": "sharpbench.debug.noDebugProjectLaunch",
+        "title": "%cmd.debug.noDebugProjectLaunch%",
+        "category": "Debug",
+        "icon": "$(play)"
+      },
+      {
+        "command": "sharpbench.debug.stepIntoProjectLaunch",
+        "title": "%cmd.debug.stepIntoProjectLaunch%",
+        "category": "Debug"
+      },
+      {
+        "command": "sharpbench.debug.fileLaunch",
+        "title": "%cmd.debug.fileLaunch%",
+        "category": "Debug",
+        "icon": "$(debug-alt)"
+      },
+      {
+        "command": "sharpbench.debug.noDebugFileLaunch",
+        "title": "%cmd.debug.noDebugFileLaunch%",
+        "category": "Debug",
+        "icon": "$(play)"
+      },
+      {
+        "command": "sharpbench.debug.debugProperties",
+        "title": "%cmd.debug.debugProperties%",
+        "category": ".NET"
+      },
+      {
+        "command": "sharpbench.debug.selectStartupProject",
+        "title": "%cmd.debug.selectStartupProject%",
+        "category": ".NET"
+      },
+      {
+        "command": "sharpbench.debug.selectLaunchTargetFramework",
+        "title": "%cmd.debug.selectLaunchTargetFramework%",
+        "category": ".NET"
+      },
+      {
+        "command": "sharpbench.debug.selectLaunchConfiguration",
+        "title": "%cmd.debug.selectLaunchConfiguration%",
+        "category": ".NET"
+      },
+      {
+        "command": "sharpbench.checkHealth",
+        "title": "%cmd.checkHealth%",
+        "category": "C#",
+        "icon": "$(pulse)"
+      },
+      {
+        "command": "sharpbench.checkDotnetRequirements",
+        "title": "%cmd.checkDotnetRequirements%",
+        "category": "C#"
+      },
+      {
+        "command": "sharpbench.addNuGetPackage",
+        "title": "%cmd.addNuGetPackage%",
+        "category": "NuGet",
+        "icon": "$(add)"
+      },
+      {
+        "command": "sharpbench.updateNuGetPackage",
+        "title": "%cmd.updateNuGetPackage%",
+        "category": "NuGet",
+        "icon": "$(arrow-up)"
+      },
+      {
+        "command": "sharpbench.removeNuGetPackage",
+        "title": "%cmd.removeNuGetPackage%",
+        "category": "NuGet",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "sharpbench.checkVulnerablePackages",
+        "title": "%cmd.checkVulnerablePackages%",
+        "category": "NuGet",
+        "icon": "$(shield)"
+      },
+      {
+        "command": "sharpbench.selectActiveConfiguration",
+        "title": "%cmd.selectActiveConfiguration%",
+        "category": ".NET",
+        "icon": "$(settings)"
+      },
+      {
+        "command": "sharpbench.openCoverageReport",
+        "title": "%cmd.openCoverageReport%",
+        "category": ".NET"
+      },
+      {
+        "command": "sharpbench.saveSolutionFile",
+        "title": "%cmd.saveSolutionFile%",
+        "category": ".NET",
+        "icon": "$(save)"
+      },
+      {
+        "command": "sharpbench.collectLogs",
+        "title": "%cmd.collectLogs%",
+        "category": ".NET"
+      },
+      {
+        "command": "sharpbench.manageUserSecrets",
+        "title": "%cmd.manageUserSecrets%",
+        "category": ".NET",
+        "icon": "$(key)"
+      },
+      {
+        "command": "sharpbench.revealInProjectDetails",
+        "title": "%cmd.revealInProjectDetails%",
+        "category": ".NET"
+      },
+      {
+        "command": "sharpbench.revealInExplorer",
+        "title": "%cmd.revealInExplorer%",
+        "category": ".NET"
+      },
+      {
+        "command": "sharpbench.runDesignTimeBuild",
+        "title": "%cmd.runDesignTimeBuild%",
+        "category": ".NET"
+      },
+      {
+        "command": "sharpbench.runDesignTimeBuildWithBinlog",
+        "title": "%cmd.runDesignTimeBuildWithBinlog%",
+        "category": ".NET"
+      },
+      {
+        "command": "sharpbench.projectDetails.collapseAll",
+        "title": "%cmd.projectDetails.collapseAll%",
+        "category": ".NET",
+        "icon": "$(collapse-all)"
+      },
+      {
+        "command": "sharpbench.refresh",
+        "title": "%cmd.refresh%",
+        "category": ".NET",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "sharpbench.openSettings",
+        "title": "%cmd.openSettings%",
+        "category": "Sharp Bench",
+        "icon": "$(gear)"
+      }
+    ],
+    "configuration": {
+      "title": "Sharp Bench",
+      "properties": {
+        "dotnet.autoDetect": {
+          "type": "string",
+          "default": "on",
+          "markdownDescription": "%cfg.dotnet.autoDetect%",
+          "enum": [
+            "off",
+            "on"
+          ]
+        },
+        "dotnet.msbuild.languageService.enabled": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "%cfg.dotnet.msbuild.languageService.enabled%"
+        },
+        "dotnet.enablePublishIssuesToProblems": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "%cfg.dotnet.enablePublishIssuesToProblems%"
+        },
+        "dotnet.build.skipAnalyzersForImplicitBuilds": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "%cfg.dotnet.build.skipAnalyzersForImplicitBuilds%"
+        },
+        "dotnet.build.useMultithreadedMSBuild": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "%cfg.dotnet.build.useMultithreadedMSBuild%"
+        },
+        "dotnet.projectsystem.msbuildBinlogs": {
+          "type": "string",
+          "default": "off",
+          "markdownDescription": "%cfg.dotnet.projectsystem.msbuildBinlogs%",
+          "enum": [
+            "off",
+            "failures",
+            "always"
+          ]
+        },
+        "dotnet.testWindow.discoverTestsFromSource": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "%cfg.dotnet.testWindow.discoverTestsFromSource%"
+        },
+        "dotnet.testWindow.disableBuildOnRun": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "%cfg.dotnet.testWindow.disableBuildOnRun%"
+        },
+        "dotnet.testWindow.skipTargetFrameworkCompatibilityCheck": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "%cfg.dotnet.testWindow.skipTargetFrameworkCompatibilityCheck%"
+        },
+        "dotnet.testWindow.dotnetPath": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "%cfg.dotnet.testWindow.dotnetPath%",
+          "scope": "machine"
+        },
+        "dotnet.projectSdkPath": {
+          "type": "string",
+          "markdownDescription": "%cfg.dotnet.projectSdkPath%",
+          "scope": "machine"
+        },
+        "dotnet.projectRuntimePath": {
+          "type": "string",
+          "markdownDescription": "%cfg.dotnet.projectRuntimePath%",
+          "scope": "machine"
+        },
+        "dotnet.suppressSdkInstallView": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "%cfg.dotnet.suppressSdkInstallView%"
+        },
+        "dotnet.debug.suppressInvalidDebugTypeWarning": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "%cfg.dotnet.debug.suppressInvalidDebugTypeWarning%"
+        },
+        "csharp.debug.hotReloadOnSave": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "%cfg.csharp.debug.hotReloadOnSave%"
+        },
+        "csharp.debug.hotReloadVerbosity": {
+          "type": "string",
+          "default": "minimal",
+          "markdownDescription": "%cfg.csharp.debug.hotReloadVerbosity%",
+          "enum": [
+            "minimal",
+            "detailed",
+            "diagnostic"
+          ]
+        },
+        "nuget.includePrereleasePackageVersions": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "%cfg.nuget.includePrereleasePackageVersions%"
+        }
+      }
+    },
+    "configurationDefaults": {
+      "explorer.fileNesting.enabled": true,
+      "explorer.fileNesting.expand": false,
+      "explorer.fileNesting.patterns": {
+        "*.csproj": "${capture}.csproj.user",
+        "*.resx": "${capture}.Designer.cs, ${capture}.*.resx",
+        "*.settings": "${capture}.Designer.cs"
+      }
+    },
+    "views": {
+      "explorer": [
+        {
+          "id": "sharpbench.solutionExplorer",
+          "name": "%view.solution%",
+          "icon": "media/solution.svg",
+          "contextualTitle": "Sharp Bench"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "sharpbench.solutionExplorer",
+        "contents": "%welcome.empty%"
+      },
+      {
+        "view": "testing",
+        "contents": "%welcome.test%",
+        "when": "sharpbench.dotnetDetected"
+      },
+      {
+        "view": "explorer",
+        "contents": "%welcome.explorer%",
+        "when": "workspaceFolderCount == 0"
+      }
+    ],
+    "submenus": [
+      {
+        "id": "sharpbench.projectLaunch",
+        "label": "%sub.debug%"
+      },
+      {
+        "id": "sharpbench.nuget",
+        "label": "%sub.nuget%"
+      },
+      {
+        "id": "sharpbench.solutionFileManagement",
+        "label": "%sub.solution%"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "sharpbench.openSolution",
+          "when": "resourceScheme == file && (resourceExtname == .sln || resourceExtname == .slnx || resourceExtname == .slnf)",
+          "group": "navigation@90"
+        },
+        {
+          "command": "sharpbench.addNewFileToFolder",
+          "when": "sharpbench.solutionOpened && explorerResourceIsFolder",
+          "group": "navigation@7"
+        },
+        {
+          "command": "sharpbench.addNewProjectToFolder",
+          "when": "explorerResourceIsFolder",
+          "group": "navigation@8"
+        },
+        {
+          "command": "sharpbench.revealInProjectDetails",
+          "when": "sharpbench.solutionOpened && resourceScheme == file && (resourceExtname == .cs || resourceExtname == .csproj)",
+          "group": "navigation@21"
+        },
+        {
+          "command": "sharpbench.addProjectToSolutionFromExplorer",
+          "when": "sharpbench.solutionOpened && resourceScheme == file && resourceExtname == .csproj && !(resourcePath in sharpbench.loadedProjects)",
+          "group": "navigation@2"
+        },
+        {
+          "submenu": "sharpbench.solutionFileManagement",
+          "when": "sharpbench.solutionOpened && resourceScheme == file && (resourceExtname == .sln || resourceExtname == .slnx || resourceExtname == .slnf)",
+          "group": "2_workspace@4"
+        },
+        {
+          "command": "sharpbench.buildSolution",
+          "when": "resourceScheme == file && (resourceExtname == .csproj || resourceExtname == .sln || resourceExtname == .slnx || resourceExtname == .slnf)",
+          "group": "2_sharpbench_1_build@1"
+        },
+        {
+          "command": "sharpbench.rebuildSolution",
+          "when": "resourceScheme == file && (resourceExtname == .csproj || resourceExtname == .sln || resourceExtname == .slnx || resourceExtname == .slnf)",
+          "group": "2_sharpbench_1_build@2"
+        },
+        {
+          "command": "sharpbench.cleanSolution",
+          "when": "resourceScheme == file && (resourceExtname == .csproj || resourceExtname == .sln || resourceExtname == .slnx || resourceExtname == .slnf)",
+          "group": "2_sharpbench_1_build@3"
+        },
+        {
+          "command": "sharpbench.restoreSolution",
+          "when": "resourceScheme == file && (resourceExtname == .csproj || resourceExtname == .sln || resourceExtname == .slnx || resourceExtname == .slnf)",
+          "group": "2_sharpbench_1_build@4"
+        },
+        {
+          "command": "sharpbench.publish",
+          "when": "resourceScheme == file && (resourceExtname == .csproj || resourceExtname == .sln || resourceExtname == .slnx || resourceExtname == .slnf)",
+          "group": "2_sharpbench_1_build@5"
+        },
+        {
+          "command": "sharpbench.buildFolder",
+          "when": "explorerResourceIsFolder && resourcePath in sharpbench.foldersWithProjects",
+          "group": "2_sharpbench_1_build@1"
+        },
+        {
+          "command": "sharpbench.rebuildFolder",
+          "when": "explorerResourceIsFolder && resourcePath in sharpbench.foldersWithProjects",
+          "group": "2_sharpbench_1_build@2"
+        },
+        {
+          "command": "sharpbench.cleanFolder",
+          "when": "explorerResourceIsFolder && resourcePath in sharpbench.foldersWithProjects",
+          "group": "2_sharpbench_1_build@3"
+        },
+        {
+          "command": "sharpbench.restoreFolder",
+          "when": "explorerResourceIsFolder && resourcePath in sharpbench.foldersWithProjects",
+          "group": "2_sharpbench_1_build@4"
+        },
+        {
+          "command": "sharpbench.publishFolder",
+          "when": "explorerResourceIsFolder && resourcePath in sharpbench.foldersWithProjects",
+          "group": "2_sharpbench_1_build@5"
+        },
+        {
+          "submenu": "sharpbench.projectLaunch",
+          "when": "(resourceScheme == file && resourceExtname == .csproj) || (explorerResourceIsFolder && resourcePath in sharpbench.foldersWithProjects)",
+          "group": "2_sharpbench_2_run@1"
+        },
+        {
+          "command": "sharpbench.addProjectReference",
+          "when": "(resourceScheme == file && resourceExtname == .csproj) || (explorerResourceIsFolder && resourcePath in sharpbench.foldersWithProjects)",
+          "group": "2_sharpbench_3_project@1"
+        },
+        {
+          "command": "sharpbench.removeProjectReference",
+          "when": "(resourceScheme == file && resourceExtname == .csproj) || (explorerResourceIsFolder && resourcePath in sharpbench.foldersWithProjects)",
+          "group": "2_sharpbench_3_project@2"
+        },
+        {
+          "submenu": "sharpbench.nuget",
+          "when": "(resourceScheme == file && resourceExtname == .csproj) || (explorerResourceIsFolder && resourcePath in sharpbench.foldersWithProjects)",
+          "group": "2_sharpbench_3_project@3"
+        },
+        {
+          "command": "sharpbench.manageUserSecrets",
+          "when": "(resourceScheme == file && resourceExtname == .csproj) || (explorerResourceIsFolder && resourcePath in sharpbench.foldersWithProjects)",
+          "group": "2_sharpbench_3_project@4"
+        }
+      ],
+      "file/newFile": [
+        {
+          "command": "sharpbench.addNewProjectFromNewFileMenu",
+          "group": ".NET"
+        },
+        {
+          "command": "sharpbench.addNewFileFromNewFileMenu",
+          "when": "sharpbench.solutionOpened",
+          "group": ".NET"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "sharpbench.buildSolution",
+          "when": "view == sharpbench.solutionExplorer",
+          "group": "navigation@1"
+        },
+        {
+          "command": "sharpbench.addNewProject",
+          "when": "view == sharpbench.solutionExplorer",
+          "group": "navigation@2"
+        },
+        {
+          "command": "sharpbench.refresh",
+          "when": "view == sharpbench.solutionExplorer",
+          "group": "navigation@3"
+        },
+        {
+          "command": "sharpbench.projectDetails.collapseAll",
+          "when": "view == sharpbench.solutionExplorer",
+          "group": "navigation@4"
+        },
+        {
+          "command": "sharpbench.openSolution",
+          "when": "view == sharpbench.solutionExplorer",
+          "group": "1@1"
+        },
+        {
+          "command": "sharpbench.selectActiveConfiguration",
+          "when": "view == sharpbench.solutionExplorer",
+          "group": "1@2"
+        },
+        {
+          "command": "sharpbench.checkHealth",
+          "when": "view == sharpbench.solutionExplorer",
+          "group": "2@1"
+        },
+        {
+          "command": "sharpbench.openSettings",
+          "when": "view == sharpbench.solutionExplorer",
+          "group": "2@2"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "sharpbench.buildSolution",
+          "when": "view == sharpbench.solutionExplorer && viewItem =~ /^(Solution|Project)$/",
+          "group": "2_build@1"
+        },
+        {
+          "command": "sharpbench.rebuildSolution",
+          "when": "view == sharpbench.solutionExplorer && viewItem =~ /^(Solution|Project)$/",
+          "group": "2_build@2"
+        },
+        {
+          "command": "sharpbench.cleanSolution",
+          "when": "view == sharpbench.solutionExplorer && viewItem =~ /^(Solution|Project)$/",
+          "group": "2_build@3"
+        },
+        {
+          "command": "sharpbench.restoreSolution",
+          "when": "view == sharpbench.solutionExplorer && viewItem =~ /^(Solution|Project)$/",
+          "group": "2_build@4"
+        },
+        {
+          "command": "sharpbench.publish",
+          "when": "view == sharpbench.solutionExplorer && viewItem =~ /^(Solution|Project)$/",
+          "group": "2_build@5"
+        },
+        {
+          "command": "sharpbench.buildSolution",
+          "when": "view == sharpbench.solutionExplorer && viewItem =~ /^(Solution|Project)$/",
+          "group": "inline@3"
+        },
+        {
+          "submenu": "sharpbench.projectLaunch",
+          "when": "view == sharpbench.solutionExplorer && viewItem == Project",
+          "group": "1_run@1"
+        },
+        {
+          "command": "sharpbench.debug.selectStartupProject",
+          "when": "view == sharpbench.solutionExplorer && viewItem == Project",
+          "group": "1_run@2"
+        },
+        {
+          "command": "sharpbench.debug.selectLaunchConfiguration",
+          "when": "view == sharpbench.solutionExplorer && viewItem == Project",
+          "group": "1_run@3"
+        },
+        {
+          "command": "sharpbench.debug.debugProperties",
+          "when": "view == sharpbench.solutionExplorer && viewItem == Project",
+          "group": "1_run@4"
+        },
+        {
+          "command": "sharpbench.addNewFileToFolder",
+          "when": "view == sharpbench.solutionExplorer && viewItem =~ /^(Project|Folder)$/",
+          "group": "3_add@1"
+        },
+        {
+          "command": "sharpbench.addLinkedFile",
+          "when": "view == sharpbench.solutionExplorer && viewItem == Project",
+          "group": "3_add@2"
+        },
+        {
+          "command": "sharpbench.addProjectReference",
+          "when": "view == sharpbench.solutionExplorer && viewItem =~ /^(Project|ProjectDependenciesFolder|Dependencies)$/",
+          "group": "3_project@1"
+        },
+        {
+          "command": "sharpbench.removeProjectReference",
+          "when": "view == sharpbench.solutionExplorer && viewItem == Project",
+          "group": "3_project@2"
+        },
+        {
+          "command": "sharpbench.removeProjectReference",
+          "when": "view == sharpbench.solutionExplorer && viewItem == ProjectDependency",
+          "group": "inline@1"
+        },
+        {
+          "submenu": "sharpbench.nuget",
+          "when": "view == sharpbench.solutionExplorer && viewItem == Project",
+          "group": "3_project@3"
+        },
+        {
+          "command": "sharpbench.manageUserSecrets",
+          "when": "view == sharpbench.solutionExplorer && viewItem == Project",
+          "group": "3_project@4"
+        },
+        {
+          "command": "sharpbench.removeProject",
+          "when": "view == sharpbench.solutionExplorer && viewItem == Project",
+          "group": "4_remove@1"
+        },
+        {
+          "command": "sharpbench.addNewProject",
+          "when": "view == sharpbench.solutionExplorer && viewItem == Solution",
+          "group": "3_add@1"
+        },
+        {
+          "command": "sharpbench.addExistingProject",
+          "when": "view == sharpbench.solutionExplorer && viewItem == Solution",
+          "group": "3_add@2"
+        },
+        {
+          "command": "sharpbench.saveSolutionFile",
+          "when": "view == sharpbench.solutionExplorer && viewItem == Solution && sharpbench.generatedSolution",
+          "group": "3_add@3"
+        },
+        {
+          "command": "sharpbench.selectActiveConfiguration",
+          "when": "view == sharpbench.solutionExplorer && viewItem == Solution",
+          "group": "4_config@1"
+        },
+        {
+          "command": "sharpbench.revealInExplorer",
+          "when": "view == sharpbench.solutionExplorer && viewItem =~ /^(Project|Folder|File)$/",
+          "group": "navigation@21"
+        },
+        {
+          "command": "sharpbench.addNuGetPackage",
+          "when": "view == sharpbench.solutionExplorer && viewItem == PackageDependenciesFolder",
+          "group": "inline@1"
+        },
+        {
+          "command": "sharpbench.updateNuGetPackage",
+          "when": "view == sharpbench.solutionExplorer && viewItem == PackageDependency",
+          "group": "inline@1"
+        },
+        {
+          "command": "sharpbench.removeNuGetPackage",
+          "when": "view == sharpbench.solutionExplorer && viewItem == PackageDependency",
+          "group": "inline@2"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "sharpbench.openSolution",
+          "when": "sharpbench.activeFileOutsideSolution",
+          "group": "navigation@0"
+        }
+      ],
+      "editor/title/run": [
+        {
+          "command": "sharpbench.debug.noDebugFileLaunch",
+          "when": "editorLangId == csharp && sharpbench.solutionOpened",
+          "group": "navigation@0"
+        },
+        {
+          "command": "sharpbench.debug.fileLaunch",
+          "when": "editorLangId == csharp && sharpbench.solutionOpened",
+          "group": "navigation@1"
+        }
+      ],
+      "debug/toolBar": [
+        {
+          "command": "sharpbench.debug.hotReload",
+          "when": "debugType == coreclr",
+          "group": "navigation@65"
+        }
+      ],
+      "sharpbench.nuget": [
+        {
+          "command": "sharpbench.addNuGetPackage",
+          "group": "1@1"
+        },
+        {
+          "command": "sharpbench.updateNuGetPackage",
+          "group": "1@2"
+        },
+        {
+          "command": "sharpbench.removeNuGetPackage",
+          "group": "1@3"
+        }
+      ],
+      "sharpbench.projectLaunch": [
+        {
+          "command": "sharpbench.debug.projectDebugLaunch",
+          "group": "1@1"
+        },
+        {
+          "command": "sharpbench.debug.noDebugProjectLaunch",
+          "group": "1@2"
+        },
+        {
+          "command": "sharpbench.debug.stepIntoProjectLaunch",
+          "group": "1@3"
+        }
+      ],
+      "sharpbench.solutionFileManagement": [
+        {
+          "command": "sharpbench.addNewProject",
+          "group": "1@1"
+        },
+        {
+          "command": "sharpbench.addExistingProject",
+          "group": "1@2"
+        },
+        {
+          "command": "sharpbench.removeProject",
+          "group": "1@3"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "sharpbench.showFailedProjectInDoctor",
+          "when": "false"
+        },
+        {
+          "command": "sharpbench.addNewProjectFromNewFileMenu",
+          "when": "false"
+        },
+        {
+          "command": "sharpbench.addNewProjectToFolder",
+          "when": "false"
+        },
+        {
+          "command": "sharpbench.addNewFile",
+          "when": "sharpbench.solutionOpened"
+        },
+        {
+          "command": "sharpbench.addNewFileFromNewFileMenu",
+          "when": "false"
+        },
+        {
+          "command": "sharpbench.addNewFileToFolder",
+          "when": "false"
+        },
+        {
+          "command": "sharpbench.addExistingProject",
+          "when": "sharpbench.solutionOpened"
+        },
+        {
+          "command": "sharpbench.removeProject",
+          "when": "sharpbench.solutionOpened"
+        },
+        {
+          "command": "sharpbench.addProjectToSolutionFromExplorer",
+          "when": "false"
+        },
+        {
+          "command": "sharpbench.addLinkedFile",
+          "when": "sharpbench.solutionOpened"
+        },
+        {
+          "command": "sharpbench.buildFolder",
+          "when": "false"
+        },
+        {
+          "command": "sharpbench.rebuildFolder",
+          "when": "false"
+        },
+        {
+          "command": "sharpbench.cleanFolder",
+          "when": "false"
+        },
+        {
+          "command": "sharpbench.restoreFolder",
+          "when": "false"
+        },
+        {
+          "command": "sharpbench.publishFolder",
+          "when": "false"
+        },
+        {
+          "command": "sharpbench.cancelBuild",
+          "when": "sharpbench.buildInProgress"
+        },
+        {
+          "command": "sharpbench.addNuGetPackage",
+          "when": "sharpbench.solutionOpened"
+        },
+        {
+          "command": "sharpbench.updateNuGetPackage",
+          "when": "sharpbench.solutionOpened"
+        },
+        {
+          "command": "sharpbench.removeNuGetPackage",
+          "when": "sharpbench.solutionOpened"
+        },
+        {
+          "command": "sharpbench.checkVulnerablePackages",
+          "when": "sharpbench.solutionOpened"
+        },
+        {
+          "command": "sharpbench.selectActiveConfiguration",
+          "when": "sharpbench.solutionOpened"
+        },
+        {
+          "command": "sharpbench.revealInExplorer",
+          "when": "false"
+        },
+        {
+          "command": "sharpbench.runDesignTimeBuild",
+          "when": "sharpbench.solutionOpened"
+        },
+        {
+          "command": "sharpbench.runDesignTimeBuildWithBinlog",
+          "when": "sharpbench.solutionOpened"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "sharpbench.debug.hotReload",
+        "key": "ctrl+shift+enter",
+        "mac": "cmd+shift+enter",
+        "when": "debugType == coreclr && inDebugMode"
+      }
+    ],
+    "taskDefinitions": [
+      {
+        "type": "dotnet",
+        "required": [
+          "task"
+        ],
+        "properties": {
+          "task": {
+            "type": "string",
+            "description": "%task.task%"
+          },
+          "file": {
+            "type": "string",
+            "description": "%task.file%"
+          }
+        }
+      }
+    ],
+    "languages": [
+      {
+        "id": "msbuild",
+        "aliases": [
+          "MSBuild"
+        ],
+        "extensions": [
+          ".csproj",
+          ".fsproj",
+          ".vbproj",
+          ".props",
+          ".targets",
+          ".tasks"
+        ],
+        "filenamePatterns": [
+          "*.csproj.user"
+        ],
+        "configuration": "./syntaxes/msbuild.language.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "msbuild",
+        "scopeName": "text.xml.msbuild",
+        "path": "./syntaxes/msbuild.tmLanguage.json"
+      }
+    ],
+    "jsonValidation": [
+      {
+        "fileMatch": [
+          "appsettings.json",
+          "appsettings.*.json"
+        ],
+        "url": "https://json.schemastore.org/appsettings.json"
+      },
+      {
+        "fileMatch": "launchSettings.json",
+        "url": "https://json.schemastore.org/launchsettings.json"
+      }
+    ],
+    "colors": [
+      {
+        "id": "sharpbench.solutionIcon",
+        "description": "%color.solution%",
+        "defaults": {
+          "dark": "charts.blue",
+          "light": "charts.blue",
+          "highContrast": "charts.blue"
+        }
+      }
+    ]
   }
 }

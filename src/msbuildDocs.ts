@@ -1,0 +1,46 @@
+// Short descriptions of the common MSBuild elements, written for this extension.
+import * as l10n from './l10nKeys';
+
+export interface ElementDoc { doc: string; parents: string[]; snippet?: string }
+const P = ['PropertyGroup'], I = ['ItemGroup'], R = ['Project'];
+
+export const elements: Record<string, ElementDoc> = {
+  PropertyGroup: { doc: l10n.m('A group of properties.'), parents: R, snippet: 'PropertyGroup>\n\t$0\n</PropertyGroup>' },
+  ItemGroup: { doc: l10n.m('A group of items such as files and references.'), parents: R, snippet: 'ItemGroup>\n\t$0\n</ItemGroup>' },
+  Target: { doc: l10n.m('A named step of the build.'), parents: R, snippet: 'Target Name="$1" AfterTargets="${2:Build}">\n\t$0\n</Target>' },
+  Import: { doc: l10n.m('Includes another MSBuild file.'), parents: R, snippet: 'Import Project="$1" />' },
+  TargetFramework: { doc: l10n.m('The framework the project is built for, such as net10.0.'), parents: P },
+  TargetFrameworks: { doc: l10n.m('Several frameworks separated by semicolons.'), parents: P },
+  OutputType: { doc: l10n.m('Exe, WinExe or Library.'), parents: P },
+  Nullable: { doc: l10n.m('Nullable reference types: enable or disable.'), parents: P },
+  ImplicitUsings: { doc: l10n.m('Adds the common using directives automatically.'), parents: P },
+  LangVersion: { doc: l10n.m('The C# language version.'), parents: P },
+  RootNamespace: { doc: l10n.m('The namespace given to new files.'), parents: P },
+  AssemblyName: { doc: l10n.m('The name of the built assembly.'), parents: P },
+  Version: { doc: l10n.m('The version of the assembly and package.'), parents: P },
+  TreatWarningsAsErrors: { doc: l10n.m('Fails the build on any warning.'), parents: P },
+  NoWarn: { doc: l10n.m('Warning codes to silence, separated by semicolons.'), parents: P },
+  WarningsAsErrors: { doc: l10n.m('Warning codes that fail the build.'), parents: P },
+  DefineConstants: { doc: l10n.m('Preprocessor symbols.'), parents: P },
+  AllowUnsafeBlocks: { doc: l10n.m('Allows unsafe code.'), parents: P },
+  GenerateDocumentationFile: { doc: l10n.m('Writes the XML documentation file.'), parents: P },
+  UserSecretsId: { doc: l10n.m('Identifies the user secrets of this project.'), parents: P },
+  IsPackable: { doc: l10n.m('Whether the project produces a NuGet package.'), parents: P },
+  IsTestProject: { doc: l10n.m('Marks a test project.'), parents: P },
+  SelfContained: { doc: l10n.m('Publishes the runtime together with the app.'), parents: P },
+  RuntimeIdentifier: { doc: l10n.m('The platform to publish for, such as linux-x64.'), parents: P },
+  PublishAot: { doc: l10n.m('Compiles ahead of time when publishing.'), parents: P },
+  PackageReference: { doc: l10n.m('A NuGet package the project uses.'), parents: I, snippet: 'PackageReference Include="$1" Version="$2" />' },
+  ProjectReference: { doc: l10n.m('Another project the project uses.'), parents: I },
+  FrameworkReference: { doc: l10n.m('A shared framework, such as Microsoft.AspNetCore.App.'), parents: I },
+  Compile: { doc: l10n.m('A source file that is compiled.'), parents: I },
+  Content: { doc: l10n.m('A file published with the app.'), parents: I },
+  None: { doc: l10n.m('A file that takes no part in the build.'), parents: I },
+  EmbeddedResource: { doc: l10n.m('A file stored inside the assembly.'), parents: I },
+  Using: { doc: l10n.m('A global using directive.'), parents: I },
+  PackageVersion: { doc: l10n.m('The central version of a package.'), parents: I, snippet: 'PackageVersion Include="$1" Version="$2" />' },
+  InternalsVisibleTo: { doc: l10n.m('Lets another assembly see internal members.'), parents: I },
+  Exec: { doc: l10n.m('Runs a command.'), parents: ['Target'], snippet: 'Exec Command="$1" />' },
+  Message: { doc: l10n.m('Writes a message to the build log.'), parents: ['Target'], snippet: 'Message Text="$1" Importance="high" />' },
+  Copy: { doc: l10n.m('Copies files.'), parents: ['Target'], snippet: 'Copy SourceFiles="$1" DestinationFolder="$2" />' },
+};

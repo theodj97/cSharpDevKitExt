@@ -1,0 +1,15 @@
+{
+  "scopeName": "text.xml.msbuild",
+  "patterns": [{ "include": "#expression" }, { "include": "text.xml" }],
+  "injections": {
+    "L:text.xml.msbuild string.quoted, L:text.xml.msbuild meta.tag": { "patterns": [{ "include": "#expression" }] }
+  },
+  "repository": {
+    "expression": {
+      "patterns": [
+        { "match": "(\\$\\()([A-Za-z_][\\w.]*)(\\))", "captures": { "1": { "name": "punctuation.definition.variable.msbuild" }, "2": { "name": "variable.other.property.msbuild" }, "3": { "name": "punctuation.definition.variable.msbuild" } } },
+        { "match": "([@%]\\()([A-Za-z_][\\w.]*)(\\))", "captures": { "1": { "name": "punctuation.definition.variable.msbuild" }, "2": { "name": "variable.other.item.msbuild" }, "3": { "name": "punctuation.definition.variable.msbuild" } } }
+      ]
+    }
+  }
+}
