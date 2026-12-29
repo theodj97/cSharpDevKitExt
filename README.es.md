@@ -1,6 +1,6 @@
 # Sharp Bench
 
-[English](README.md)
+[English](README.md) · **Español**
 
 Explorador de soluciones, explorador de pruebas, NuGet y gestión de proyectos C# para **VSCodium**, con las funciones de C# Dev Kit que se pueden reproducir de forma libre.
 
@@ -64,13 +64,13 @@ La lista completa, comando a comando, está en [docs/paridad.md](docs/paridad.md
 
 - **Nada de Visual Studio ni Copilot**: ni cuentas, ni licencias, ni funciones de IA.
 - **Recarga activa solo sin depurador** (`dotnet watch`, menú Depurar del proyecto). netcoredbg no la permite mientras depuras; si la pides depurando, se ofrece detener la depuración.
-- Publicar publica **un proyecto de aplicación** (se pregunta cuál), no la solución entera.
-- Las pruebas que el código no deja ver (heredadas o generadas) aparecen en la vista después de ejecutarlas.
 - **Depurador distinto** (netcoredbg, no `vsdbg`): sin Edit and Continue, y algunas expresiones complejas no se evalúan.
 - **Sin BuildX**: se compila con `dotnet build`.
+- Publicar publica **un proyecto de aplicación** (se pregunta cuál), no la solución entera.
 - Los casos de una prueba `[Theory]`/`[TestCase]` se muestran como **una sola prueba**; falla si falla algún caso.
+- Las pruebas que el código no deja ver (heredadas o generadas) aparecen en la vista después de ejecutarlas.
 - Proyectos que usan solo Microsoft.Testing.Platform (sin VSTest) pueden no ejecutarse desde la vista Pruebas.
-- .NET Framework 4.x y la depuración en Windows y macOS **no se han probado**. Se ha probado en Linux (también el servidor de VSCodium para WSL es Linux).
+- .NET Framework 4.x y la depuración en Windows y macOS **no se han probado**. Se ha probado en Linux (también el servidor de VSCodium para WSL es Linux). La interfaz en español no se ha comprobado en pantalla.
 
 ## Si algo falla
 
@@ -92,4 +92,6 @@ npm run test:e2e
 
 `npm run test:e2e` instala el `.vsix` en `.vscodium-test/ext`, así que no toca tu VSCodium. `node --test --import tsx verify/check-edits.ts` comprueba con el `dotnet` real que las ediciones de la solución nunca borran archivos.
 
-Licencia: MIT.
+## Licencia
+
+[MIT](LICENSE). Las licencias de los paquetes incluidos están en [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt). C# Dev Kit, Visual Studio y VS Code son productos de Microsoft; este proyecto no está afiliado a Microsoft.

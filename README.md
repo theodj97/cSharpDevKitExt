@@ -1,6 +1,6 @@
 # Sharp Bench
 
-[Español](README.es.md)
+**English** · [Español](README.es.md)
 
 Solution Explorer, Test Explorer, NuGet and C# project management for **VSCodium**, with the C# Dev Kit features that can be reproduced with open tools.
 
@@ -92,4 +92,6 @@ npm run test:e2e
 
 It installs the `.vsix` into `.vscodium-test/ext`, so your VSCodium is not touched. `node --test --import tsx verify/check-edits.ts` checks with the real `dotnet` that solution edits never delete a file.
 
-Licence: MIT.
+## Licence
+
+[MIT](LICENSE). The licences of the bundled packages are in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt). C# Dev Kit, Visual Studio and VS Code are Microsoft products; this project is not affiliated with Microsoft.
