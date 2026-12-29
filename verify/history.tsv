@@ -71,3 +71,9 @@ ts	id	event	commit	hash	note	result
 2026-12-28T17:09:52Z	edits	sync	8f48f8f	97c9ff93167919b8	discover.ts reports class line and fixture arguments; filter gains a starts-with form for those; unit test updated; checks pass	holds
 2026-12-28T17:09:52Z	results	sync	8f48f8f	f49b52246540ed6d	discover.ts reports class line and fixture arguments; filter gains a starts-with form for those; unit test updated; checks pass	holds
 2026-12-28T17:09:52Z	parsing	sync	8f48f8f	943fa6d3a7b37f0d	discover.ts reports class line and fixture arguments; filter gains a starts-with form for those; unit test updated; checks pass	holds
+2026-12-29T08:25:59Z	edits	run	3d77e84	97c9ff93167919b8	exit 0, 14.9 s	holds
+2026-12-29T08:26:14Z	results	run	3d77e84	f49b52246540ed6d	exit 0, 0.1 s	holds
+2026-12-29T08:26:14Z	parsing	run	3d77e84	943fa6d3a7b37f0d	exit 0, 0.2 s	holds
+2026-12-29T08:26:15Z	edits	sync	3d77e84	97c9ff93167919b8	links run tests by name; message for fixtures with arguments; checks pass	holds
+2026-12-29T08:26:15Z	results	sync	3d77e84	f49b52246540ed6d	links run tests by name; message for fixtures with arguments; checks pass	holds
+2026-12-29T08:26:15Z	parsing	sync	3d77e84	943fa6d3a7b37f0d	links run tests by name; message for fixtures with arguments; checks pass	holds

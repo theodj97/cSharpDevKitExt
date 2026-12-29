@@ -34,7 +34,7 @@ export class Tests {
       [...(this.coverage.get(file) ?? [])].map(([line, hits]) => new vscode.StatementCoverage(hits, new vscode.Position(line - 1, 0)));
     ws.context.subscriptions.push(c, profile, debug, cover, ws.onDidChange(() => void this.refresh()));
 
-    this.codeLenses();
+    this.codeLenses({ run: profile, debug });
 
     const watcher = vscode.workspace.createFileSystemWatcher('**/*.cs');
     let timer: NodeJS.Timeout | undefined;
@@ -48,9 +48,20 @@ export class Tests {
   }
 
   /** "Run Test | Debug Test" above the code. The C# extension's own links fail with its Roslyn server. */
-  private codeLenses() {
+  private codeLenses(profiles: Record<'run' | 'debug', vscode.TestRunProfile>) {
     const changed = new vscode.EventEmitter<void>();
     const on = () => vscode.workspace.getConfiguration('sharpbench').get('testCodeLens', true);
+    const links = new Map<string, string>();
+    // One command per link and no arguments: VS Code drops a link's arguments when it redraws, and the click then fails.
+    const link = (uri: vscode.Uri, fqn: string, whole: boolean, mode: 'run' | 'debug') => {
+      const key = [uri.toString(), fqn, whole, mode].join('|');
+      let id = links.get(key);
+      if (!id) {
+        links.set(key, (id = `sharpbench.testLink.${links.size}`));
+        this.ws.context.subscriptions.push(vscode.commands.registerCommand(id, () => this.runLink(uri, fqn, whole, mode, profiles[mode])));
+      }
+      return id;
+    };
     this.ws.context.subscriptions.push(changed,
       vscode.workspace.onDidChangeConfiguration((e) => { if (e.affectsConfiguration('sharpbench.testCodeLens')) changed.fire(); }),
       this.ws.onDidChange(() => changed.fire()),
@@ -60,22 +71,36 @@ export class Tests {
           await this.ws.initialize();
           const project = this.ws.projectOf(document.uri.fsPath);
           if (!on() || !project || !(await this.ws.project(project)).isTest) return [];
-          const at = new Map<number, boolean>();
+          const at = new Map<number, { fqn: string; whole: boolean }>();
           for (const x of discoverTests(document.getText())) {
-            at.set(x.line, false);
-            if (x.classLine !== undefined) at.set(x.classLine, true);
+            at.set(x.line, { fqn: `${classFqn(x)}.${x.method}`, whole: false });
+            if (x.classLine !== undefined) at.set(x.classLine, { fqn: classFqn(x), whole: true });
           }
-          return [...at].flatMap(([line, whole]) => (['testing.runAtCursor', 'testing.debugAtCursor'] as const).map((command, i) => new vscode.CodeLens(new vscode.Range(line, 0, line, 0), {
+          return [...at].flatMap(([line, { fqn, whole }]) => (['run', 'debug'] as const).map((mode, i) => new vscode.CodeLens(new vscode.Range(line, 0, line, 0), {
             title: whole ? [t('Run All Tests'), t('Debug All Tests')][i] : [t('Run Test'), t('Debug Test')][i],
-            command: 'sharpbench.testAtLine', arguments: [document.uri, line, command],
+            command: link(document.uri, fqn, whole, mode),
           })));
         },
-      }),
-      vscode.commands.registerCommand('sharpbench.testAtLine', async (uri: vscode.Uri, line: number, command: string) => {
-        const editor = await vscode.window.showTextDocument(uri);
-        editor.selection = new vscode.Selection(line, 0, line, 0);
-        await vscode.commands.executeCommand(command);
       }));
+  }
+
+  /** Runs the test a link names, wherever it sits now: unsaved lines move it, and a partial class has several files. */
+  private async runLink(uri: vscode.Uri, fqn: string, whole: boolean, mode: 'run' | 'debug', profile: vscode.TestRunProfile) {
+    await (await vscode.workspace.openTextDocument(uri)).save();
+    await this.refresh();
+    const project = this.ws.projectOf(uri.fsPath);
+    let found: vscode.TestItem | undefined;
+    const look = (i: vscode.TestItem) => {
+      const d = this.data.get(i);
+      if (d?.fqn === fqn && d.kind === (whole ? 'class' : 'method')) found = i;
+      else i.children.forEach(look);
+    };
+    const root = project && this.controller.items.get(project);
+    if (root) look(root);
+    if (!found) return void vscode.window.showWarningMessage(t('No test matched this name. Run its class or project.'));
+    const source = new vscode.CancellationTokenSource();
+    try { await this.run(new vscode.TestRunRequest([found], undefined, profile), source.token, mode); }
+    finally { source.dispose(); }
   }
 
   private make(id: string, label: string, data: Data, uri?: vscode.Uri): vscode.TestItem {
@@ -201,10 +226,13 @@ export class Tests {
       if (d) byProject.set(d.project, [...(byProject.get(d.project) ?? []), item]);
     }
     const testRun = this.controller.createTestRun(request);
+    const stop = new vscode.CancellationTokenSource();
+    const stops = [token, testRun.token].map((tk) => tk.onCancellationRequested(() => stop.cancel()));
+    if (token.isCancellationRequested) stop.cancel();
     const say = (s: string) => testRun.appendOutput(s.replace(/\r?\n/g, '\r\n'));
     try {
       for (const [project, items] of byProject) {
-        if (token.isCancellationRequested) break;
+        if (stop.token.isCancellationRequested) break;
         const wanted: vscode.TestItem[] = [];
         items.forEach((i) => this.methods(i, excluded, wanted));
         wanted.forEach((w) => testRun.enqueued(w));
@@ -216,12 +244,16 @@ export class Tests {
           continue;
         }
         wanted.forEach((w) => testRun.started(w));
-        await this.runProject(testRun, m, items, wanted, excluded, token, mode, say);
+        await this.runProject(testRun, m, items, wanted, excluded, stop.token, mode, say);
       }
     } catch (e) {
       say(`${(e as Error).message}\n`);
       void vscode.window.showErrorMessage(t('The test run failed: {0}', (e as Error).message));
-    } finally { testRun.end(); }
+    } finally {
+      testRun.end();
+      stops.forEach((d) => d.dispose());
+      stop.dispose();
+    }
   }
 
   private async missingRuntime(m: ProjectModel): Promise<string | undefined> {
@@ -263,6 +295,7 @@ export class Tests {
         } else name(d);
       }
       // A very long filter does not fit on a command line; run everything and report what was asked.
+      if (loose.length) say(t('Tests of a fixture with arguments can only be selected by the start of the class name, so the whole fixture runs, and any class whose name starts the same way.') + '\n');
       const filter = testFilter(classes, methods, loose);
       if (filter.length < 8000) args.push('--filter', filter);
     }

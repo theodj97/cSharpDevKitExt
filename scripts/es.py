@@ -105,6 +105,7 @@ Stop Debugging and Start Hot Reload|Detener la depuración e iniciar la recarga 
 Hot Reload runs without the debugger.|La recarga activa funciona sin el depurador.
 startup|inicio
 Run Test|Ejecutar prueba
+Tests of a fixture with arguments can only be selected by the start of the class name, so the whole fixture runs, and any class whose name starts the same way.|Las pruebas de un fixture con argumentos solo se pueden seleccionar por el principio del nombre de la clase, así que se ejecuta el fixture entero y las clases cuyo nombre empiece igual.
 Debug Test|Depurar prueba
 Run All Tests|Ejecutar todas las pruebas
 Debug All Tests|Depurar todas las pruebas

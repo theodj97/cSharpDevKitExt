@@ -42,7 +42,7 @@ Do not use it in the same window as C# Dev Kit.
 2. The **Solution Explorer** view appears in the Explorer, at the bottom. It unfolds by itself the first time. With several solutions one is opened and you can switch from the "…" menu.
 3. NuGet packages are restored automatically the first time.
 4. Press **F5** with a C# file open, choose ".NET 5+ and .NET Core" and the startup project. No `launch.json` is needed.
-5. The **Testing** view lists xUnit, NUnit and MSTest tests. Each test also has **Run Test | Debug Test** above it in the code (setting `sharpbench.testCodeLens`). The C# extension's own links are turned off because they fail with its Roslyn server.
+5. The **Testing** view lists xUnit, NUnit and MSTest tests. In an NUnit fixture with arguments, running one test runs the whole fixture, and any class whose name starts the same way. Each test also has **Run Test | Debug Test** above it in the code (setting `sharpbench.testCodeLens`). The C# extension's own links are turned off because they fail with its Roslyn server.
 
 ## What it does
 

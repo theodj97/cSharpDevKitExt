@@ -257,6 +257,49 @@ public class SideTests { [Test] public void Side() => System.IO.File.AppendAllTe
 `),
 });
 
+const lensOn = (app, title, nth = 0) => app.page.locator('.codelens-decoration a', { hasText: new RegExp(`^${title}$`) }).nth(nth);
+const testLog = (app) => sharpLog(app).split('\n').filter((l) => / dotnet(\.exe)? test |dotnet test /.test(l)).join('\n');
+
+scenario('tests: the links still work after the page has been open a while', async (app) => {
+  await app.command('Testing: Focus on Test Explorer View');
+  await app.sleep(8000);
+  await app.open('App.XTests CalculatorTests.cs', 8);
+  await lensOn(app, 'Run Test').waitFor({ timeout: 120000 });
+  await app.sleep(8000);
+  await lensOn(app, 'Run Test').click();
+  await counted(app, '1/1');
+  assert.deepEqual((await app.notifications()).filter((n) => /command not found/i.test(n)), []);
+}, {
+  prepare: (folder) => ['One', 'Two'].forEach((n) => fs.writeFileSync(path.join(folder, `tests/App.XTests/${n}Tests.cs`), `using Xunit;
+namespace App.XTests;
+public class ${n}Tests { [Fact] public void ${n}() { } }
+`)),
+});
+
+scenario('tests: a link runs its own test with unsaved lines and in a split class', async (app) => {
+  await app.command('Testing: Focus on Test Explorer View');
+  await app.open('App.XTests Part.B.cs', 1);
+  await lensOn(app, 'Run All Tests', 1).waitFor({ timeout: 120000 });
+  await lensOn(app, 'Run All Tests', 1).click();
+  await until(() => /FullyQualifiedName~App\.XTests\.PartTests\./.test(testLog(app)), 'PartTests to run', 120000);
+  await app.open('App.XTests CalculatorTests.cs', 7);
+  await app.page.keyboard.press('Home');
+  await app.page.keyboard.type('[Fact] public void Brandnew() => Assert.True(true);');
+  await app.page.keyboard.press('Enter');
+  await app.sleep(4000);
+  // The page keeps the links in no particular order: take the one highest on screen, above the new test.
+  const links = await app.page.locator('.codelens-decoration a', { hasText: /^Run Test$/ }).all();
+  const tops = await Promise.all(links.map(async (l) => (await l.boundingBox())?.y ?? Infinity));
+  await links[tops.indexOf(Math.min(...tops))].click();
+  await until(() => /FullyQualifiedName=App\.XTests\.CalculatorTests\.Brandnew/.test(testLog(app)), 'the new test to run', 120000);
+}, {
+  settings: { 'files.autoSave': 'off', 'editor.autoIndent': 'none', 'editor.autoClosingBrackets': 'never' },
+  prepare: (folder) => {
+    fs.writeFileSync(path.join(folder, 'tests/App.XTests/Part.A.cs'), 'using Xunit;\nnamespace App.XTests;\npublic partial class PartTests { [Fact] public void A() { } }\n');
+    fs.writeFileSync(path.join(folder, 'tests/App.XTests/Part.B.cs'), 'using Xunit;\nnamespace App.XTests;\npublic class Before { [Fact] public void Unrelated() { } }\npublic partial class PartTests { [Fact] public void B() { } }\n');
+  },
+});
+
 scenario('build: a compile error reaches Problems, then clean build passes', async (app) => {
   const file = path.join(app.folder, 'src/Lib/Calculator.cs');
   const good = fs.readFileSync(file, 'utf8');
@@ -375,7 +418,7 @@ for (const [i, s] of scenarios.entries()) {
     s.prepare?.(folder);
     if (s.restore !== false) execFileSync('dotnet', ['restore', 'Demo.slnx'], { cwd: folder, stdio: 'ignore' });
   }
-  const app = await start(folder);
+  const app = await start(folder, { settings: s.settings });
   const t = Date.now();
   try {
     if (!s.name.startsWith('no solution')) await ready(app); else await app.sleep(8000);
