@@ -1,5 +1,11 @@
 // Finds test methods in C# source without building. Pure; unit tested.
-export interface SourceTest { namespace: string; classes: string[]; method: string; line: number; theory: boolean }
+export interface SourceTest {
+  namespace: string; classes: string[]; method: string; line: number; theory: boolean;
+  /** Line that declares the class. */
+  classLine?: number;
+  /** An NUnit fixture with arguments: its tests are "Fx(1).Test", which an exact filter cannot name. */
+  fixtureArgs?: boolean;
+}
 
 // Projects often derive their own attributes ("LinuxFact", "StaTheory"), so those two endings count.
 const TEST = /^(\w*Fact|\w*Theory|Test|TestCase|TestCaseSource|\w*TestMethod)(Attribute)?$/;
@@ -20,8 +26,9 @@ export function discoverTests(source: string): SourceTest[] {
   let line = 0, last = 0;
   const lineAt = (i: number) => { for (; last < i; last++) if (code[last] === '\n') line++; return line; };
   let fileNamespace = '';
-  const scopes: { kind: 'namespace' | 'class' | 'other'; name: string; abstract?: boolean }[] = [];
-  let pending: { kind: 'namespace' | 'class'; name: string; abstract?: boolean } | undefined;
+  const scopes: { kind: 'namespace' | 'class' | 'other'; name: string; abstract?: boolean; line?: number; fixtureArgs?: boolean }[] = [];
+  let pending: { kind: 'namespace' | 'class'; name: string; abstract?: boolean; line?: number; fixtureArgs?: boolean } | undefined;
+  let fixtureArgs = false;
   let abstract = false;
   let expectName: 'namespace' | 'class' | undefined;
   let brackets = 0, parens = 0, attributes: string[] = [], previous = '';
@@ -30,6 +37,7 @@ export function discoverTests(source: string): SourceTest[] {
   for (const m of tokens) {
     const t = m[0];
     if (brackets) {
+      if (t === '(' && /^TestFixture(Source)?(Attribute)?$/.test(previous)) fixtureArgs = true;
       if (t === '(') parens++;
       else if (t === ')') parens--;
       else if (t === '[') brackets++;
@@ -41,8 +49,8 @@ export function discoverTests(source: string): SourceTest[] {
     if (expectName) {
       // "record class X" and "record struct X" name themselves on the next token.
       if (t !== 'class' && t !== 'struct') {
-        pending = { kind: expectName, name: t.replace(/\s+/g, ''), abstract };
-        abstract = false;
+        pending = { kind: expectName, name: t.replace(/\s+/g, ''), abstract, line: lineAt(m.index!), fixtureArgs };
+        abstract = false; fixtureArgs = false;
         expectName = undefined;
       }
     } else if (t === 'namespace') expectName = 'namespace';
@@ -52,13 +60,15 @@ export function discoverTests(source: string): SourceTest[] {
     else if (t === '(') {
       // The identifier right before the first "(" after test attributes is the method name.
       // An abstract class runs nothing itself; its tests appear under the classes that inherit them.
-      const base = [...scopes].reverse().find((s) => s.kind === 'class')?.abstract;
+      const owner = [...scopes].reverse().find((s) => s.kind === 'class');
+      const base = owner?.abstract;
       if (!parens && !base && attributes.some((a) => TEST.test(a)) && /^[A-Za-z_@]\w*$/.test(previous) && !candidate) {
         candidate = { name: previous.replace('@', ''), line: lineAt(m.index!) };
         out.push({
           namespace: [fileNamespace, ...scopes.filter((s) => s.kind === 'namespace').map((s) => s.name)].filter(Boolean).join('.'),
           classes: scopes.filter((s) => s.kind === 'class').map((s) => s.name),
           method: candidate.name, line: candidate.line, theory: attributes.some((a) => THEORY.test(a)),
+          classLine: owner?.line, ...(owner?.fixtureArgs ? { fixtureArgs: true } : {}),
         });
         attributes = [];
       }

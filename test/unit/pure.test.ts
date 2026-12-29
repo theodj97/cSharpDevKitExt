@@ -87,6 +87,7 @@ test('TRX results map to class.method for xunit, nunit and theories', () => {
 test('test filter does not match a method with a longer name and escapes operators', () => {
   assert.equal(testFilter([], ['N.C.Add']), 'FullyQualifiedName=N.C.Add');
   assert.equal(testFilter(['N.C'], []), 'FullyQualifiedName~N.C.');
+  assert.equal(testFilter([], [], ['N.Fx', 'N.Fx']), 'FullyQualifiedName~N.Fx');
 });
 
 test('cobertura gives hits per line', () => {

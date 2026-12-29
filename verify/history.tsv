@@ -65,3 +65,9 @@ ts	id	event	commit	hash	note	result
 2026-12-28T16:22:57Z	edits	sync	a29a9ff	97c9ff93167919b8	rerun without filter uses a fresh temp results folder; checks pass	holds
 2026-12-28T16:22:57Z	results	sync	a29a9ff	3d31909ebae479d0	rerun without filter uses a fresh temp results folder; checks pass	holds
 2026-12-28T16:22:57Z	parsing	sync	a29a9ff	943fa6d3a7b37f0d	rerun without filter uses a fresh temp results folder; checks pass	holds
+2026-12-28T17:09:37Z	edits	run	8f48f8f	97c9ff93167919b8	exit 0, 15.1 s	holds
+2026-12-28T17:09:52Z	results	run	8f48f8f	f49b52246540ed6d	exit 0, 0.2 s	holds
+2026-12-28T17:09:52Z	parsing	run	8f48f8f	943fa6d3a7b37f0d	exit 0, 0.2 s	holds
+2026-12-28T17:09:52Z	edits	sync	8f48f8f	97c9ff93167919b8	discover.ts reports class line and fixture arguments; filter gains a starts-with form for those; unit test updated; checks pass	holds
+2026-12-28T17:09:52Z	results	sync	8f48f8f	f49b52246540ed6d	discover.ts reports class line and fixture arguments; filter gains a starts-with form for those; unit test updated; checks pass	holds
+2026-12-28T17:09:52Z	parsing	sync	8f48f8f	943fa6d3a7b37f0d	discover.ts reports class line and fixture arguments; filter gains a starts-with form for those; unit test updated; checks pass	holds

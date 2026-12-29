@@ -73,6 +73,7 @@
   "cfg.dotnet.debug.suppressInvalidDebugTypeWarning": "Do not warn about a DebugType the debugger cannot read.",
   "cfg.csharp.debug.hotReloadOnSave": "Hot Reload (dotnet watch) applies changes when a file is saved.",
   "cfg.csharp.debug.hotReloadVerbosity": "Detail of the Hot Reload output.",
+  "cfg.sharpbench.testCodeLens": "Show \"Run Test\" and \"Debug Test\" above each test.",
   "cfg.nuget.includePrereleasePackageVersions": "Include prerelease packages in NuGet operations.",
   "view.solution": "Solution Explorer",
   "welcome.empty": "No .NET solution or project here yet.\n[New Project](command:sharpbench.addNewProject)\n[Open Folder](command:vscode.openFolder)\n[Open Solution](command:sharpbench.openSolution)\n[Check Health](command:sharpbench.checkHealth)",

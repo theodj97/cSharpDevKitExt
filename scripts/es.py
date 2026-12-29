@@ -104,7 +104,12 @@ Which project do you want to publish?|¿Qué proyecto quieres publicar?
 Stop Debugging and Start Hot Reload|Detener la depuración e iniciar la recarga activa
 Hot Reload runs without the debugger.|La recarga activa funciona sin el depurador.
 startup|inicio
-Some tests could not be selected by name; running every test of {0}.|Algunas pruebas no se pueden seleccionar por nombre; se ejecutan todas las de {0}.
+Run Test|Ejecutar prueba
+Debug Test|Depurar prueba
+Run All Tests|Ejecutar todas las pruebas
+Debug All Tests|Depurar todas las pruebas
+The test process crashed before this test finished. See the test output.|El proceso de pruebas se cerró antes de terminar esta prueba. Mira la salida de la prueba.
+No test matched this name. Run its class or project.|Ninguna prueba coincide con este nombre. Ejecuta su clase o su proyecto.
 Restoring packages failed. See the output for the reason.|No se pudieron restaurar los paquetes. Mira el motivo en la salida.
 Show Output|Mostrar salida
 A group of properties.|Un grupo de propiedades.

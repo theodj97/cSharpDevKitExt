@@ -84,6 +84,7 @@ const settings = [
   ['dotnet.debug.suppressInvalidDebugTypeWarning', bool, false, 'Do not warn about a DebugType the debugger cannot read.', 'No avisa de un DebugType que el depurador no puede leer.'],
   ['csharp.debug.hotReloadOnSave', bool, true, 'Hot Reload (dotnet watch) applies changes when a file is saved.', 'La recarga activa (dotnet watch) aplica los cambios al guardar.'],
   ['csharp.debug.hotReloadVerbosity', str, 'minimal', 'Detail of the Hot Reload output.', 'Nivel de detalle de la salida de recarga activa.', { enum: ['minimal', 'detailed', 'diagnostic'] }],
+  ['sharpbench.testCodeLens', bool, true, 'Show "Run Test" and "Debug Test" above each test.', 'Muestra «Ejecutar prueba» y «Depurar prueba» sobre cada prueba.'],
   ['nuget.includePrereleasePackageVersions', bool, false, 'Include prerelease packages in NuGet operations.', 'Incluye versiones preliminares en las operaciones de NuGet.'],
 ];
 
@@ -174,6 +175,8 @@ pkg.contributes = {
     'csharp.suppressBuildAssetsNotification': true,
     // Use the Roslyn language server, as C# Dev Kit does; this C# extension starts OmniSharp by default.
     'dotnet.server.useOmnisharp': false,
+    // Its "Run Test" links fail with that server; Sharp Bench draws its own.
+    'dotnet.codeLens.enableTestsCodeLens': false,
     'explorer.fileNesting.enabled': true,
     'explorer.fileNesting.expand': false,
     'explorer.fileNesting.patterns': { '*.csproj': '${capture}.csproj.user', '*.resx': '${capture}.Designer.cs, ${capture}.*.resx', '*.settings': '${capture}.Designer.cs' },

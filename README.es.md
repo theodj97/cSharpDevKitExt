@@ -42,7 +42,7 @@ No la uses en la misma ventana que C# Dev Kit.
 2. La vista **Explorador de soluciones** aparece en el Explorador (abajo). La primera vez se despliega sola. Si hay varias soluciones se abre una y puedes cambiarla desde el menú «…».
 3. Los paquetes NuGet se restauran solos la primera vez.
 4. Pulsa **F5** con un archivo C# abierto, elige «.NET 5+ and .NET Core» y el proyecto de inicio. No hace falta `launch.json`.
-5. La vista **Pruebas** lista las pruebas xUnit, NUnit y MSTest.
+5. La vista **Pruebas** lista las pruebas xUnit, NUnit y MSTest. Cada prueba tiene además **Ejecutar prueba | Depurar prueba** encima, en el código (ajuste `sharpbench.testCodeLens`). Los enlaces de la extensión C# se desactivan porque fallan con su servidor Roslyn.
 
 ## Qué hace
 

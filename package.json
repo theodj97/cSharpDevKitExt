@@ -457,6 +457,11 @@
             "diagnostic"
           ]
         },
+        "sharpbench.testCodeLens": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "%cfg.sharpbench.testCodeLens%"
+        },
         "nuget.includePrereleasePackageVersions": {
           "type": "boolean",
           "default": false,
@@ -467,6 +472,7 @@
     "configurationDefaults": {
       "csharp.suppressBuildAssetsNotification": true,
       "dotnet.server.useOmnisharp": false,
+      "dotnet.codeLens.enableTestsCodeLens": false,
       "explorer.fileNesting.enabled": true,
       "explorer.fileNesting.expand": false,
       "explorer.fileNesting.patterns": {

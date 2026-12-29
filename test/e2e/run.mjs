@@ -56,6 +56,7 @@ scenario('debug: F5 without launch.json stops on a breakpoint', async (app) => {
 });
 
 scenario('debug a single test stops on a breakpoint', async (app) => {
+  await app.command('Testing: Focus on Test Explorer View');
   await app.open('App.XTests CalculatorTests.cs', 8);
   await app.page.keyboard.press('F9');
   await until(async () => (await app.page.locator('.testing-run-glyph, [class*="testing-run"]').count()) > 0, 'test glyphs', 120000);
@@ -189,6 +190,72 @@ scenario('switching solution shows no error', async (app) => {
   } finally { clearInterval(watch); }
   assert.deepEqual([...seen].filter((n) => /fail|error/i.test(n)), []);
 }, { prepare: (folder) => fs.copyFileSync(path.join(folder, 'Demo.slnx'), path.join(folder, 'Other.slnx')) });
+
+// Opens the Testing view (the results panel can leave it closed) and filters it to one name.
+const testRow = async (app, name) => {
+  for (let i = 0; i < 2 && !(await app.page.locator('.test-explorer').isVisible()); i++) {
+    await app.page.locator('.activitybar a[aria-label^="Testing"]').click({ force: true });
+    await app.sleep(1500);
+  }
+  await app.page.mouse.click(180, 86);
+  await app.page.keyboard.press('Control+a');
+  await app.page.keyboard.type(name);
+  await app.sleep(2000);
+  return app.page.locator(`.test-explorer [role="treeitem"][aria-label*="${name}"]`).first().getAttribute('aria-label');
+};
+
+scenario('tests: the links above the code run and debug', async (app) => {
+  await app.command('Testing: Focus on Test Explorer View');
+  await app.open('App.XTests CalculatorTests.cs', 8);
+  const lens = (title) => app.page.locator('.codelens-decoration a', { hasText: new RegExp(`^${title}$`) }).first();
+  await lens('Run Test').waitFor({ timeout: 120000 });
+  await lens('Run Test').click();
+  await counted(app, '1/1');
+  await app.page.keyboard.press('F9');
+  await lens('Debug Test').click();
+  await until(async () => (await app.page.locator('.debug-top-stack-frame-column, .codicon-debug-stackframe, .codicon-debug-breakpoint-stackframe').count()) > 0, 'the breakpoint from the link', 180000);
+  await app.page.keyboard.press('Shift+F5');
+  await until(() => testProcesses(app) <= 0, 'the test processes to end after Stop', 60000);
+  assert.deepEqual((await app.notifications()).filter((n) => /command not found/i.test(n)), []);
+});
+
+scenario('tests: a crashed test process is never shown as skipped', async (app) => {
+  await app.command('Testing: Focus on Test Explorer View');
+  await until(async () => (await app.page.locator('[role="treeitem"]', { hasText: 'App.XTests' }).count()) > 0, 'discovered tests');
+  await app.command('Test: Run All Tests');
+  await app.sleep(30000);
+  const label = await testRow(app, 'ZCrash');
+  assert.match(label, /error/i, label);
+}, {
+  prepare: (folder) => fs.writeFileSync(path.join(folder, 'tests/App.XTests/Crash.cs'), `using Xunit;
+namespace App.XTests;
+public class CrashTests { [Fact] public void ZCrash() => System.Environment.FailFast("boom"); }
+`),
+});
+
+scenario('tests: a named NUnit case runs alone and updates on every run', async (app) => {
+  await app.open('App.NTests Named.cs', 4);
+  await until(async () => (await app.page.locator('[class*="testing-run"]').count()) > 0, 'test glyphs', 120000);
+  await app.command('Test: Run Test at Cursor');
+  await app.sleep(15000);
+  const file = path.join(app.folder, 'tests/App.NTests/Named.cs');
+  assert.match(await testRow(app, 'Named one'), /fail/i);
+  fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace('Is.EqualTo(2)', 'Is.EqualTo(1)'));
+  await app.open('App.NTests Named.cs', 4);
+  await app.sleep(3000);
+  await app.command('Test: Run Test at Cursor');
+  await app.sleep(15000);
+  assert.match(await testRow(app, 'Named one'), /pass/i);
+  assert.ok(!exists(app, 'side.txt'), 'another test of the project ran');
+}, {
+  prepare: (folder) => fs.writeFileSync(path.join(folder, 'tests/App.NTests/Named.cs'), `using NUnit.Framework;
+namespace App.NTests;
+public class NamedTests {
+  [TestCase(1, TestName = "Named one")] public void Named(int a) => Assert.That(a, Is.EqualTo(2));
+}
+public class SideTests { [Test] public void Side() => System.IO.File.AppendAllText("${path.join(folder, 'side.txt')}", "x"); }
+`),
+});
 
 scenario('build: a compile error reaches Problems, then clean build passes', async (app) => {
   const file = path.join(app.folder, 'src/Lib/Calculator.cs');

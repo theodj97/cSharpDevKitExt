@@ -73,6 +73,7 @@
   "cfg.dotnet.debug.suppressInvalidDebugTypeWarning": "No avisa de un DebugType que el depurador no puede leer.",
   "cfg.csharp.debug.hotReloadOnSave": "La recarga activa (dotnet watch) aplica los cambios al guardar.",
   "cfg.csharp.debug.hotReloadVerbosity": "Nivel de detalle de la salida de recarga activa.",
+  "cfg.sharpbench.testCodeLens": "Muestra «Ejecutar prueba» y «Depurar prueba» sobre cada prueba.",
   "cfg.nuget.includePrereleasePackageVersions": "Incluye versiones preliminares en las operaciones de NuGet.",
   "view.solution": "Explorador de soluciones",
   "welcome.empty": "Todavía no hay ninguna solución o proyecto .NET.\n[Nuevo proyecto](command:sharpbench.addNewProject)\n[Abrir carpeta](command:vscode.openFolder)\n[Abrir solución](command:sharpbench.openSolution)\n[Comprobar el estado](command:sharpbench.checkHealth)",

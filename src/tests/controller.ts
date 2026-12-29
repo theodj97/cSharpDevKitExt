@@ -11,7 +11,7 @@ import { failureLocation, parseCobertura, parseTrx, testFilter, TrxResult } from
 import { t } from '../ui';
 
 type Kind = 'project' | 'namespace' | 'class' | 'method';
-interface Data { kind: Kind; project: string; fqn: string }
+interface Data { kind: Kind; project: string; fqn: string; loose?: boolean }
 
 const setting = <T>(key: string, fallback: T) => vscode.workspace.getConfiguration('dotnet').get<T>(key, fallback);
 
@@ -34,6 +34,8 @@ export class Tests {
       [...(this.coverage.get(file) ?? [])].map(([line, hits]) => new vscode.StatementCoverage(hits, new vscode.Position(line - 1, 0)));
     ws.context.subscriptions.push(c, profile, debug, cover, ws.onDidChange(() => void this.refresh()));
 
+    this.codeLenses();
+
     const watcher = vscode.workspace.createFileSystemWatcher('**/*.cs');
     let timer: NodeJS.Timeout | undefined;
     const later = (u: vscode.Uri) => {
@@ -43,6 +45,37 @@ export class Tests {
     };
     watcher.onDidChange(later); watcher.onDidCreate(later); watcher.onDidDelete(later);
     ws.context.subscriptions.push(watcher);
+  }
+
+  /** "Run Test | Debug Test" above the code. The C# extension's own links fail with its Roslyn server. */
+  private codeLenses() {
+    const changed = new vscode.EventEmitter<void>();
+    const on = () => vscode.workspace.getConfiguration('sharpbench').get('testCodeLens', true);
+    this.ws.context.subscriptions.push(changed,
+      vscode.workspace.onDidChangeConfiguration((e) => { if (e.affectsConfiguration('sharpbench.testCodeLens')) changed.fire(); }),
+      this.ws.onDidChange(() => changed.fire()),
+      vscode.languages.registerCodeLensProvider({ language: 'csharp', scheme: 'file' }, {
+        onDidChangeCodeLenses: changed.event,
+        provideCodeLenses: async (document) => {
+          await this.ws.initialize();
+          const project = this.ws.projectOf(document.uri.fsPath);
+          if (!on() || !project || !(await this.ws.project(project)).isTest) return [];
+          const at = new Map<number, boolean>();
+          for (const x of discoverTests(document.getText())) {
+            at.set(x.line, false);
+            if (x.classLine !== undefined) at.set(x.classLine, true);
+          }
+          return [...at].flatMap(([line, whole]) => (['testing.runAtCursor', 'testing.debugAtCursor'] as const).map((command, i) => new vscode.CodeLens(new vscode.Range(line, 0, line, 0), {
+            title: whole ? [t('Run All Tests'), t('Debug All Tests')][i] : [t('Run Test'), t('Debug Test')][i],
+            command: 'sharpbench.testAtLine', arguments: [document.uri, line, command],
+          })));
+        },
+      }),
+      vscode.commands.registerCommand('sharpbench.testAtLine', async (uri: vscode.Uri, line: number, command: string) => {
+        const editor = await vscode.window.showTextDocument(uri);
+        editor.selection = new vscode.Selection(line, 0, line, 0);
+        await vscode.commands.executeCommand(command);
+      }));
   }
 
   private make(id: string, label: string, data: Data, uri?: vscode.Uri): vscode.TestItem {
@@ -86,10 +119,13 @@ export class Tests {
     if (!nsItem) root.children.add((nsItem = this.make(`${project}|${ns}`, ns, { kind: 'namespace', project, fqn: x.namespace })));
     const uri = x.file ? vscode.Uri.file(x.file) : undefined;
     let clsItem = nsItem.children.get(`${project}|${cls}`);
-    if (!clsItem) nsItem.children.add((clsItem = this.make(`${project}|${cls}`, x.classes.join('.'), { kind: 'class', project, fqn: cls }, uri)));
+    if (!clsItem) {
+      nsItem.children.add((clsItem = this.make(`${project}|${cls}`, x.classes.join('.'), { kind: 'class', project, fqn: cls, loose: x.fixtureArgs }, uri)));
+      if (uri && x.classLine !== undefined) clsItem.range = new vscode.Range(x.classLine, 0, x.classLine, 0);
+    }
     let item = clsItem.children.get(`${project}|${cls}.${x.method}`);
     if (!item) {
-      item = this.make(`${project}|${cls}.${x.method}`, x.method, { kind: 'method', project, fqn: `${cls}.${x.method}` }, uri);
+      item = this.make(`${project}|${cls}.${x.method}`, x.method, { kind: 'method', project, fqn: `${cls}.${x.method}`, loose: x.fixtureArgs }, uri);
       if (uri) item.range = new vscode.Range(x.line, 0, x.line, 0);
       clsItem.children.add(item);
     }
@@ -209,21 +245,25 @@ export class Tests {
   private async runProject(testRun: vscode.TestRun, m: ProjectModel, items: vscode.TestItem[], wanted: vscode.TestItem[], excluded: Set<vscode.TestItem>,
     token: vscode.CancellationToken, mode: string, say: (s: string) => void) {
     await vscode.workspace.saveAll(false);
-    let results = fs.mkdtempSync(path.join(os.tmpdir(), 'sharpbench-'));
+    const results = fs.mkdtempSync(path.join(os.tmpdir(), 'sharpbench-'));
     const args = ['test', m.file, '-c', this.ws.configuration, '--logger', 'trx', '--results-directory', results];
     const whole = !excluded.size && items.some((i) => this.data.get(i)!.kind === 'project');
     if (!whole) {
-      const classes: string[] = [], methods: string[] = [];
+      const classes: string[] = [], methods: string[] = [], loose: string[] = [];
+      const name = (d: Data) => {
+        if (d.loose) loose.push(d.kind === 'class' ? d.fqn : d.fqn.slice(0, d.fqn.lastIndexOf('.')));
+        else (d.kind === 'class' ? classes : methods).push(d.fqn);
+      };
       for (const i of items) {
         const d = this.data.get(i)!;
         if (excluded.size || d.kind === 'namespace' || d.kind === 'project') {
           const all: vscode.TestItem[] = [];
           this.methods(i, excluded, all);
-          methods.push(...all.map((a) => this.data.get(a)!.fqn));
-        } else (d.kind === 'class' ? classes : methods).push(d.fqn);
+          all.forEach((a) => name(this.data.get(a)!));
+        } else name(d);
       }
       // A very long filter does not fit on a command line; run everything and report what was asked.
-      const filter = testFilter(classes, methods);
+      const filter = testFilter(classes, methods, loose);
       if (filter.length < 8000) args.push('--filter', filter);
     }
     if (setting('testWindow.disableBuildOnRun', false)) args.push('--no-build');
@@ -238,32 +278,26 @@ export class Tests {
       say(t('Some target runtimes of {0} are not installed; running the tests on {1}.', m.name, framework) + '\n');
     }
 
-    let noMatch = false;
-    const hear = (s: string) => { noMatch ||= s.includes('No test matches'); say(s); };
-    const attempt = async (dir: string) => {
-      const code = await this.spawnTest(args, m.dir, token, mode === 'debug', hear);
-      const files = walk(dir);
-      return { code, files, parsed: files.filter((f) => f.endsWith('.trx')).flatMap((f) => parseTrx(fs.readFileSync(f, 'utf8'))) };
-    };
-    let { code, files, parsed } = await attempt(results);
-    // Some tests cannot be named in a filter (an NUnit fixture with arguments is "Fx(1).Test"): run them all instead.
-    // Stopping the debugger leaves no results and no such message, so it never starts the tests again.
-    const filter = args.indexOf('--filter');
-    const reported = new Set(parsed.map((r) => r.fqn));
-    const unmatched = filter >= 0 && wanted.some((w) => !reported.has(this.data.get(w)!.fqn));
-    if (unmatched && !token.isCancellationRequested && (noMatch || (mode !== 'debug' && parsed.length > 0))) {
-      say(t('Some tests could not be selected by name; running every test of {0}.', m.name) + '\n');
-      args.splice(filter, 2);
-      fs.rmSync(results, { recursive: true, force: true });
-      results = fs.mkdtempSync(path.join(os.tmpdir(), 'sharpbench-'));
-      args[args.indexOf('--results-directory') + 1] = results;
-      ({ code, files, parsed } = await attempt(results));
-    }
+    let output = '';
+    const code = await this.spawnTest(args, m.dir, token, mode === 'debug', (s) => { output += s; say(s); });
     if (token.isCancellationRequested) return void wanted.forEach((w) => testRun.skipped(w));
+
+    const files = walk(results);
+    const parsed = files.filter((f) => f.endsWith('.trx')).flatMap((f) => parseTrx(fs.readFileSync(f, 'utf8')));
+    // A crashed test process leaves part of the results; the rest must not look skipped.
+    const aborted = /Test Run Aborted|test run was aborted|Test host process crashed/i.test(output);
+    const unrun = aborted ? t('The test process crashed before this test finished. See the test output.')
+      : /No test matches/.test(output) ? t('No test matched this name. Run its class or project.') : undefined;
     const added = this.unlisted(testRun, m.file, parsed);
-    this.report(testRun, [...wanted, ...added], parsed, code);
+    // Whatever ran is reported, asked for or not, so no row keeps an outdated mark.
+    const ran = new Set(parsed.map((r) => r.fqn));
+    const root = this.controller.items.get(m.file);
+    const listed: vscode.TestItem[] = [];
+    if (root) this.methods(root, excluded, listed);
+    const also = listed.filter((i) => !wanted.includes(i) && ran.has(this.data.get(i)!.fqn));
+    this.report(testRun, [...new Set([...wanted, ...also, ...added])], parsed, code, unrun);
     // Results with a failure in them are a finished run too; a broken build or host leaves none.
-    await this.remember(m.file, added, parsed, whole && parsed.length > 0 && (code === 0 || parsed.some((r) => r.outcome === 'failed')));
+    await this.remember(m.file, added, parsed, whole && !aborted && parsed.length > 0 && (code === 0 || parsed.some((r) => r.outcome === 'failed')));
     if (mode === 'coverage') this.addCoverage(testRun, files.filter((f) => f.endsWith('cobertura.xml')), m, say);
     else fs.rmSync(results, { recursive: true, force: true });
   }
@@ -304,13 +338,14 @@ export class Tests {
     });
   }
 
-  private report(testRun: vscode.TestRun, wanted: vscode.TestItem[], results: TrxResult[], code: number) {
+  private report(testRun: vscode.TestRun, wanted: vscode.TestItem[], results: TrxResult[], code: number, unrun?: string) {
     const byFqn = new Map<string, TrxResult[]>();
     for (const r of results) byFqn.set(r.fqn, [...(byFqn.get(r.fqn) ?? []), r]);
     for (const item of wanted) {
       const d = this.data.get(item)!;
       const found = byFqn.get(d.fqn);
       if (!found) {
+        if (unrun) { testRun.errored(item, new vscode.TestMessage(unrun)); continue; }
         // A failed run with no failed test means something broke: never let that look like a skip.
         if (code !== 0 && !results.some((r) => r.outcome === 'failed')) testRun.errored(item, new vscode.TestMessage(t('The tests did not run: the build or the test host failed. See the test output.')));
         else testRun.skipped(item);

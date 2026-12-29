@@ -48,10 +48,12 @@ const escapeFilter = (s: string) => s.replace(/[\\()&|=!~]/g, '\\$&');
  * `dotnet test --filter` for classes and methods. A method's name also matches its theory cases.
  * No `~Method\(` form: the NUnit adapter dies with "Insufficient memory" on it.
  */
-export function testFilter(classes: string[], methods: string[]): string {
+export function testFilter(classes: string[], methods: string[], loose: string[] = []): string {
   return [
     ...classes.map((c) => `FullyQualifiedName~${escapeFilter(c)}.`),
     ...methods.map((m) => `FullyQualifiedName=${escapeFilter(m)}`),
+    // Classes whose names carry arguments: match by the start of the name and report only what was asked.
+    ...new Set(loose.map((c) => `FullyQualifiedName~${escapeFilter(c)}`)),
   ].join('|');
 }
 
