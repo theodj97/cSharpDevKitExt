@@ -11,6 +11,7 @@ import { registerMiscCommands } from './commands/misc';
 import { Tests } from './tests/controller';
 import { registerMsbuildLanguage } from './msbuildLang';
 import { log, run, trace, killAll } from './dotnet';
+import { offerCSharpExtension } from './csharpExtension';
 
 export async function activate(context: vscode.ExtensionContext) {
   const ws = new Workspace(context);
@@ -31,6 +32,7 @@ export async function activate(context: vscode.ExtensionContext) {
   await ws.initialize();
   void tests.refresh();
   void restoreIfNeeded(ws);
+  if (ws.solution) void offerCSharpExtension();
   // The first time a folder has a solution, open the view instead of leaving it folded at the bottom.
   if (ws.solution && !context.workspaceState.get('revealed')) {
     await context.workspaceState.update('revealed', true);
@@ -104,19 +106,21 @@ function watch(ws: Workspace) {
   }));
 }
 
-/** Context keys behind the editor title buttons for files outside the open solution. */
+/** Context keys behind the buttons on editors and tabs of files outside the open solution. */
 function trackActiveEditor(ws: Workspace) {
-  const update = async () => {
-    const file = vscode.window.activeTextEditor?.document.uri;
-    let outside = false;
-    if (file?.scheme === 'file' && /\.(cs|csproj)$/i.test(file.fsPath) && ws.solution?.file && !ws.projectOf(file.fsPath)) {
-      for (let dir = path.dirname(file.fsPath); dir !== path.dirname(dir); dir = path.dirname(dir)) {
-        try { if (fs.readdirSync(dir).some((n) => n.endsWith('.csproj'))) { outside = true; break; } } catch { break; }
-      }
+  const outsideSolution = (file: vscode.Uri | undefined) => {
+    if (file?.scheme !== 'file' || !/\.(cs|csproj)$/i.test(file.fsPath) || !ws.solution?.file || ws.projectOf(file.fsPath)) return false;
+    for (let dir = path.dirname(file.fsPath); dir !== path.dirname(dir); dir = path.dirname(dir)) {
+      try { if (fs.readdirSync(dir).some((n) => n.endsWith('.csproj'))) return true; } catch { break; }
     }
-    await vscode.commands.executeCommand('setContext', 'sharpbench.activeFileOutsideSolution', outside);
+    return false;
   };
-  ws.context.subscriptions.push(vscode.window.onDidChangeActiveTextEditor(update), ws.onDidChange(update));
+  const update = async () => {
+    const tabs = vscode.window.tabGroups.all.flatMap((g) => g.tabs.map((x) => (x.input instanceof vscode.TabInputText ? x.input.uri : undefined)));
+    await vscode.commands.executeCommand('setContext', 'sharpbench.activeFileOutsideSolution', outsideSolution(vscode.window.activeTextEditor?.document.uri));
+    await vscode.commands.executeCommand('setContext', 'sharpbench.outsideFiles', tabs.filter(outsideSolution).map((u) => u!.fsPath));
+  };
+  ws.context.subscriptions.push(vscode.window.onDidChangeActiveTextEditor(update), vscode.window.tabGroups.onDidChangeTabs(update), ws.onDidChange(update));
 }
 
 export function deactivate() { killAll(); }

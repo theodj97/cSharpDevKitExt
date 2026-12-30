@@ -1,4 +1,4 @@
-# Accounts for every command and setting of C# Dev Kit 11.12.10 (names only, from its public manifest).
+# Accounts for every command and setting of C# Dev Kit 11.19.108 (names only, from its public manifest).
 # Writes the table in docs/paridad.md; fails if a name is unaccounted for or our manifest lacks a promised one.
 import json, sys
 COMMANDS = """openSolution openSolutionFromEditorTitle openSolutionFromEditorContext openWorkspaceModeFromEditorTitle
@@ -12,7 +12,7 @@ debug.selectLaunchConfiguration checkHealth checkDotnetRequirements addNuGetPack
 askCopilotToFixVulnerabilities selectActiveConfiguration openCoverageReport saveSolutionFile collectLogs manageUserSecrets
 revealInProjectDetails revealInExplorer publish buildFolder rebuildFolder cleanFolder publishFolder restoreFolder
 captureServerDump runDesignTimeBuild runDesignTimeBuildWithBinlog forceGarbageCollection cancelBuild
-projectDetails.collapseAll""".split()
+projectDetails.collapseAll newSolutionFolder renameSolutionFolder removeSolutionFolder""".split()
 SETTINGS = """dotnet.autoDetect dotnet.msbuild.languageService.enabled dotnet.enablePublishIssuesToProblems dotnet.build.useBuildX
 dotnet.build.skipAnalyzersForImplicitBuilds dotnet.build.useMultithreadedMSBuild dotnet.projectsystem.cacheInProjectFolder
 dotnet.projectsystem.msbuildBinlogs dotnet.testWindow.discoverTestsFromSource dotnet.testWindow.disableBuildOnRun
@@ -20,7 +20,8 @@ dotnet.testWindow.skipTargetFrameworkCompatibilityCheck dotnet.testWindow.dotnet
 dotnet.projectRuntimePath dotnet.workingWithTestSignedSdk dotnet.suppressSdkInstallView csharp.experimental.debug.hotReload
 dotnet.debug.suppressInvalidDebugTypeWarning csharp.debug.hotReloadOnSave csharp.debug.hotReloadVerbosity
 nuget.includePrereleasePackageVersions csharp.debug.debugConsoleVerbosity csdevkit.otel.enabled csdevkit.otel.endpoint
-dotnet.copilot.enableDotnetSkills dotnet.copilot.enableSkillSurvey""".split()
+dotnet.copilot.enableDotnetSkills dotnet.copilot.enableSkillSurvey dotnet.projectsystem.generateResxDesignerFiles
+csdevkit.diagnosticLogLevel""".split()
 
 MICROSOFT = 'Necesita un servicio, cuenta o licencia de Microsoft.'
 COPILOT = 'Es una función de GitHub Copilot.'
@@ -36,6 +37,8 @@ MISSING = {
     'csdevkit.otel.enabled': 'No hay telemetría que exportar: la extensión no recoge ninguna.',
     'csdevkit.otel.endpoint': 'No hay telemetría que exportar: la extensión no recoge ninguna.',
     'dotnet.copilot.enableDotnetSkills': COPILOT, 'dotnet.copilot.enableSkillSurvey': COPILOT,
+    'dotnet.projectsystem.generateResxDesignerFiles': 'No se generan archivos `.Designer.cs`: lo hace el sistema de proyectos cerrado.',
+    'csdevkit.diagnosticLogLevel': 'No hay archivos `.svclog`. El nivel de la salida de Sharp Bench se elige en el panel Salida.',
 }
 SAME_AS = {
     'openSolutionFromEditorTitle': 'openSolution', 'openSolutionFromEditorContext': 'openSolution',
@@ -71,7 +74,7 @@ for name in SETTINGS:
 if bad:
     sys.exit('unaccounted: ' + ', '.join(bad))
 spanish = '\n'.join([
-    '# Paridad con C# Dev Kit 11.12.10', '',
+    '# Paridad con C# Dev Kit 11.19.108', '',
     f'Comandos: {have_c} de {len(COMMANDS)}. Ajustes: {have_s} de {len(SETTINGS)}. El resto, abajo con su motivo.', '',
     'Este archivo lo genera `python3 scripts/parity.py`.', '', '## Comandos', '',
     '| C# Dev Kit | Sharp Bench | Nota |', '|---|---|---|', *rows, '', '## Ajustes', '',
@@ -79,7 +82,7 @@ spanish = '\n'.join([
     '| Función | Estado |', '|---|---|',
     '| Habilidades de Copilot Chat y servidor MCP de NuGet | No: son para Copilot. |',
     '| IntelliTrace, Live Unit Testing, perfiladores | No: C# Dev Kit o Visual Studio con licencia; no hay equivalente abierto incluido. |',
-    '| Mayús+F5 para detener la depuración | Ya lo trae VSCodium. |',
+    '| Mayús+F5 para detener la depuración | Ya lo trae el editor. |',
     '| Vista de bienvenida del Explorador de pruebas | Sí, dentro de la vista Pruebas. |', ''])
 open('docs/paridad.md', 'w').write(spanish)
 
@@ -93,6 +96,8 @@ ENGLISH = {
     MISSING['csharp.experimental.debug.hotReload']: 'netcoredbg cannot apply changes while debugging.',
     MISSING['csharp.debug.debugConsoleVerbosity']: 'netcoredbg has no setting for the detail of the debug console.',
     MISSING['csdevkit.otel.enabled']: 'There is no telemetry to export: the extension collects none.',
+    MISSING['dotnet.projectsystem.generateResxDesignerFiles']: 'No `.Designer.cs` files are generated: the closed project system does that.',
+    MISSING['csdevkit.diagnosticLogLevel']: "There are no `.svclog` files. The level of the Sharp Bench output is chosen in the Output panel.",
     DIFFERENT['debug.hotReload']: 'Uses `dotnet watch`, without the debugger.',
     DIFFERENT['showFailedProjectInDoctor']: "Opens the extension's own health check.",
     DIFFERENT['resolveDegradedEditor']: 'Reloads the solution and opens the health check.',
@@ -106,7 +111,7 @@ ENGLISH = {
     '| Habilidades de Copilot Chat y servidor MCP de NuGet | No: son para Copilot. |': '| Copilot Chat skills and NuGet MCP server | No: they are for Copilot. |',
     '| IntelliTrace, Live Unit Testing, perfiladores | No: C# Dev Kit o Visual Studio con licencia; no hay equivalente abierto incluido. |':
         '| IntelliTrace, Live Unit Testing, profilers | No: licensed C# Dev Kit or Visual Studio; no open equivalent included. |',
-    '| Mayús+F5 para detener la depuración | Ya lo trae VSCodium. |': '| Shift+F5 to stop debugging | Built into VSCodium. |',
+    '| Mayús+F5 para detener la depuración | Ya lo trae el editor. |': '| Shift+F5 to stop debugging | Built into the editor. |',
     '| Vista de bienvenida del Explorador de pruebas | Sí, dentro de la vista Pruebas. |': '| Test Explorer welcome view | Yes, inside the Testing view. |',
 }
 english = spanish

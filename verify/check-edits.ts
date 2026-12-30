@@ -10,6 +10,8 @@ import { execFileSync } from 'node:child_process';
 import { parseSolution } from '../src/solution';
 import * as edits from '../src/edits';
 import { insertItem } from '../src/text';
+import { addFolder, removeFolder, renameFolder } from '../src/solutionFolders';
+import { randomUUID } from 'node:crypto';
 
 const SEED = Number(process.env.SEED ?? 1), STEPS = Number(process.env.STEPS ?? 40);
 let state = SEED;
@@ -66,7 +68,7 @@ test(`solution edits keep sources and stay consistent (seed ${SEED}, ${STEPS} st
 });
 
 test('the extension deletes files only inside its own temporary folders', () => {
-  const allowed = ["fs.rmSync(list, { force: true })", "fs.rmSync(results, { recursive: true, force: true })"];
+  const allowed = ["fs.rmSync(filterDir, { recursive: true, force: true })", "fs.rmSync(list, { force: true })", "fs.rmSync(results, { recursive: true, force: true })"];
   for (const f of files('src')) {
     for (const line of fs.readFileSync(f, 'utf8').split('\n')) {
       if (/\b(rmSync|rm\(|unlink|rmdir|workspace\.fs\.delete|deleteFile)\b/.test(line)) {
@@ -74,4 +76,48 @@ test('the extension deletes files only inside its own temporary folders', () => 
       }
     }
   }
+});
+
+test('solution folder edits are read the same way by dotnet, in .slnx and .sln', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sharpbench-folders-'));
+  fs.cpSync('fixtures/demo', dir, { recursive: true, filter: (s) => !/[\\/](bin|obj)$/.test(s) });
+  const dotnet = (args: string[]) => execFileSync('dotnet', args, { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, DOTNET_CLI_UI_LANGUAGE: 'en' } });
+  const sources = files(dir);
+  for (const name of ['Demo.slnx', 'DemoClassic.sln']) {
+    const sln = path.join(dir, name);
+    const change = (f: (file: string, text: string) => string) => fs.writeFileSync(sln, f(sln, fs.readFileSync(sln, 'utf8')));
+    const check = () => {
+      const parsed = parseSolution(sln).projects.map((p) => path.relative(dir, p.path)).sort();
+      const cli = dotnet(['sln', sln, 'list']).split('\n').map((l) => l.trim().replace(/\\/g, '/')).filter((l) => l.endsWith('.csproj')).sort();
+      assert.deepEqual(parsed, cli, name);
+    };
+    change((f, x) => addFolder(f, x, '', 'docs', randomUUID())); check();
+    change((f, x) => addFolder(f, x, 'docs', 'inner', randomUUID())); check();
+    // dotnet itself can put a project into a folder made here.
+    dotnet(['sln', sln, 'remove', path.join(dir, 'src/Lib/Lib.csproj')]);
+    dotnet(['sln', sln, 'add', '--solution-folder', 'docs/inner', path.join(dir, 'src/Lib/Lib.csproj')]); check();
+    assert.equal(parseSolution(sln).projects.find((p) => p.path.endsWith('Lib.csproj'))?.folder, 'docs/inner', name);
+    change((f, x) => renameFolder(f, x, 'docs', 'papers')); check();
+    assert.equal(parseSolution(sln).projects.find((p) => p.path.endsWith('Lib.csproj'))?.folder, 'papers/inner', name);
+    change((f, x) => removeFolder(f, x, 'papers')); check();
+    assert.equal(parseSolution(sln).projects.length, 5, name);
+    change((f, x) => removeFolder(f, x, 'src')); check();
+    assert.equal(parseSolution(sln).projects.length, 3, name);
+    dotnet(['build', sln, '--nologo']);
+    // A dependency on a project that leaves with its folder must leave too, or nothing loads the file.
+    if (name.endsWith('.slnx')) {
+      change((f, x) => addFolder(f, x, '', 'deps', randomUUID()));
+      dotnet(['new', 'classlib', '-o', 'gone']);
+      sources.push(...files(path.join(dir, 'gone')));
+      dotnet(['sln', sln, 'add', '--solution-folder', 'deps', path.join(dir, 'gone/gone.csproj')]);
+      const text = fs.readFileSync(sln, 'utf8');
+      const depends = text.replace(/<Project Path="([^"]*App\.MTests\.csproj)" \/>/, '<Project Path="$1">\n      <BuildDependency Project="gone/gone.csproj" />\n    </Project>');
+      assert.notEqual(depends, text, 'the dependency was not planted');
+      fs.writeFileSync(sln, depends.replace('</Solution>', '  <!-- <Folder Name="/deps/"> </Folder> -->\n</Solution>'));
+      change((f, x) => removeFolder(f, x, 'deps')); check();
+      assert.ok(!fs.readFileSync(sln, 'utf8').includes('gone.csproj'));
+    }
+  }
+  for (const f of sources) assert.ok(fs.existsSync(f), `source file deleted: ${f}`);
+  fs.rmSync(dir, { recursive: true, force: true });
 });

@@ -24,6 +24,13 @@ export class Node extends vscode.TreeItem {
 
 const C = vscode.TreeItemCollapsibleState.Collapsed;
 const E = vscode.TreeItemCollapsibleState.Expanded;
+/** An icon of the extension's own set, one drawing per theme kind. */
+const icon = (ws: Workspace, name: string) => ({
+  light: vscode.Uri.joinPath(ws.context.extensionUri, 'media', 'icons', 'light', `${name}.svg`),
+  dark: vscode.Uri.joinPath(ws.context.extensionUri, 'media', 'icons', 'dark', `${name}.svg`),
+});
+const projectIcon = (file: string) => (/\.fsproj$/i.test(file) ? 'project-fs' : /\.vbproj$/i.test(file) ? 'project-vb' : 'project-cs');
+
 const byKindThenName = (a: Node, b: Node) => {
   const rank = (n: Node) => (n.kind === 'Dependencies' ? 0 : n.kind === 'SolutionFolder' || n.kind === 'Folder' ? 1 : 2);
   return rank(a) - rank(b) || String(a.label).localeCompare(String(b.label));
@@ -74,7 +81,7 @@ export class SolutionTree implements vscode.TreeDataProvider<Node> {
     root.value = s.file;
     root.description = s.file ? vscode.l10n.t('{0} projects · {1}', s.projects.length, this.ws.configuration) : vscode.l10n.t('no solution file · {0}', this.ws.configuration);
     root.tooltip = s.file || vscode.l10n.t('Every project in this folder. Use "Create a Solution File" to save it.');
-    root.iconPath = new vscode.ThemeIcon('versions', new vscode.ThemeColor('sharpbench.solutionIcon'));
+    root.iconPath = icon(this.ws, 'solution');
     root.build = async () => this.solutionLevel('');
     return [root];
   }
@@ -86,7 +93,7 @@ export class SolutionTree implements vscode.TreeDataProvider<Node> {
       if (path.posix.dirname('/' + f).slice(1) !== folder) continue;
       const n = this.id(new Node('SolutionFolder', path.posix.basename(f), E), 'sf:' + f);
       n.value = f;
-      n.iconPath = vscode.ThemeIcon.Folder;
+      n.iconPath = icon(this.ws, 'solution-folder');
       n.build = async () => this.solutionLevel(f);
       out.push(n);
     }
@@ -108,9 +115,23 @@ export class SolutionTree implements vscode.TreeDataProvider<Node> {
     n.value = file;
     if (file === this.ws.startupProject) n.description = vscode.l10n.t('startup');
     n.resourceUri = vscode.Uri.file(file);
-    n.iconPath = new vscode.ThemeIcon(fs.existsSync(file) ? 'project' : 'warning');
+    n.iconPath = icon(this.ws, fs.existsSync(file) ? projectIcon(file) : 'project-missing');
     n.command = { command: 'vscode.open', title: '', arguments: [vscode.Uri.file(file)] };
-    n.build = async () => this.projectChildren(await this.ws.project(file));
+    let failed = false;
+    // The load error is only known once the project is read; then redraw the row with its icon and the reason.
+    const mark = (m: ProjectModel) => {
+      if (!!m.error === failed) return;
+      failed = !!m.error;
+      n.iconPath = icon(this.ws, failed ? 'project-error' : projectIcon(file));
+      n.tooltip = m.error;
+      setTimeout(() => this.changed.fire(n), 0);
+    };
+    if (fs.existsSync(file)) void this.ws.project(file).then(mark, () => {});
+    n.build = async () => {
+      const m = await this.ws.project(file);
+      mark(m);
+      return this.projectChildren(m);
+    };
     return n;
   }
 
@@ -127,7 +148,7 @@ export class SolutionTree implements vscode.TreeDataProvider<Node> {
     }
     const deps = this.id(new Node('Dependencies', vscode.l10n.t('Dependencies'), C), 'd:' + m.file);
     deps.project = m.file;
-    deps.iconPath = new vscode.ThemeIcon('references');
+    deps.iconPath = icon(this.ws, this.vulnerable.get(m.file)?.size ? 'dependencies-warning' : 'dependencies');
     deps.build = async () => this.dependencyGroups(m);
 
     // Turn the flat item list into folders, keeping linked files at their link path.
@@ -185,36 +206,36 @@ export class SolutionTree implements vscode.TreeDataProvider<Node> {
   }
 
   private dependencyGroups(m: ProjectModel): Node[] {
-    const group = (kind: NodeKind, label: string, icon: string, leaves: () => Node[]) => {
+    const group = (kind: NodeKind, label: string, image: string, leaves: () => Node[]) => {
       const n = this.id(new Node(kind, label, C), `${kind}:${m.file}`);
       n.project = m.file;
-      n.iconPath = new vscode.ThemeIcon(icon);
+      n.iconPath = icon(this.ws, image);
       n.build = async () => leaves();
       return n;
     };
-    const leaf = (kind: NodeKind, label: string, value: string, icon: string, description = '') => {
+    const leaf = (kind: NodeKind, label: string, value: string, image: string, description = '') => {
       const n = this.id(new Node(kind, label), `${kind}:${m.file}:${value}`);
       n.project = m.file;
       n.value = value;
       n.description = description;
-      n.iconPath = new vscode.ThemeIcon(icon);
+      n.iconPath = icon(this.ws, image);
       return n;
     };
     const vulnerable = this.vulnerable.get(m.file);
-    const packages = group('PackageDependenciesFolder', vscode.l10n.t('Packages'), 'package', () =>
+    const packages = group('PackageDependenciesFolder', vscode.l10n.t('Packages'), vulnerable?.size ? 'package-warning' : 'package', () =>
       m.packages.map((p) => {
         const n = leaf('PackageDependency', p.name, p.name, 'package', p.version);
         if (vulnerable?.has(p.name.toLowerCase())) {
-          n.iconPath = new vscode.ThemeIcon('warning', new vscode.ThemeColor('list.warningForeground'));
+          n.iconPath = icon(this.ws, 'package-warning');
           n.tooltip = vscode.l10n.t('This package version has a known vulnerability. Update it.');
         }
         return n;
       }));
     const out = [packages];
-    if (m.projectRefs.length) out.push(group('ProjectDependenciesFolder', vscode.l10n.t('Projects'), 'project', () =>
-      m.projectRefs.map((r) => leaf('ProjectDependency', path.basename(r).replace(/\.\w+proj$/i, ''), r, 'project'))));
-    out.push(group('FrameworkDependenciesFolder', vscode.l10n.t('Frameworks'), 'library', () =>
-      m.frameworks.map((f) => leaf('FrameworkDependency', f, f, 'library', m.targetFrameworks.join(', ')))));
+    if (m.projectRefs.length) out.push(group('ProjectDependenciesFolder', vscode.l10n.t('Projects'), 'project-reference', () =>
+      m.projectRefs.map((r) => leaf('ProjectDependency', path.basename(r).replace(/\.\w+proj$/i, ''), r, 'project-reference'))));
+    out.push(group('FrameworkDependenciesFolder', vscode.l10n.t('Frameworks'), 'framework', () =>
+      m.frameworks.map((f) => leaf('FrameworkDependency', f, f, 'framework', m.targetFrameworks.join(', ')))));
     return out;
   }
 

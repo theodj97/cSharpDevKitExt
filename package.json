@@ -1,9 +1,13 @@
 {
   "name": "sharp-bench",
   "displayName": "Sharp Bench",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "theo",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/theodj97/cSharpDevKitExt.git"
+  },
   "private": true,
   "engines": {
     "vscode": "^1.106.0"
@@ -13,7 +17,7 @@
     "compile": "tsc --noEmit && esbuild src/extension.ts --bundle --platform=node --format=cjs --external:vscode --outfile=dist/extension.js --metafile=dist/meta.json && node scripts/notices.mjs",
     "test": "node --test --import tsx test/unit/*.test.ts",
     "test:e2e": "npm run package && node test/e2e/run.mjs",
-    "package": "npm run compile && vsce package --no-dependencies --no-rewrite-relative-links -o dist/sharp-bench-$npm_package_version.vsix"
+    "package": "npm run compile && vsce package --no-dependencies -o dist/sharp-bench-$npm_package_version.vsix"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
@@ -33,9 +37,6 @@
   ],
   "icon": "media/icon.png",
   "l10n": "./l10n",
-  "extensionDependencies": [
-    "muhammad-sammy.csharp"
-  ],
   "extensionKind": [
     "workspace"
   ],
@@ -138,6 +139,27 @@
       {
         "command": "sharpbench.addLinkedFile",
         "title": "%cmd.addLinkedFile%",
+        "category": ".NET"
+      },
+      {
+        "command": "sharpbench.newSolutionFolder",
+        "title": "%cmd.newSolutionFolder%",
+        "category": ".NET",
+        "icon": "$(new-folder)"
+      },
+      {
+        "command": "sharpbench.renameSolutionFolder",
+        "title": "%cmd.renameSolutionFolder%",
+        "category": ".NET"
+      },
+      {
+        "command": "sharpbench.removeSolutionFolder",
+        "title": "%cmd.removeSolutionFolder%",
+        "category": ".NET"
+      },
+      {
+        "command": "sharpbench.deleteSelected",
+        "title": "%cmd.deleteSelected%",
         "category": ".NET"
       },
       {
@@ -686,22 +708,22 @@
       "view/item/context": [
         {
           "command": "sharpbench.buildSolution",
-          "when": "view == sharpbench.solutionExplorer && viewItem =~ /^(Solution|Project)$/",
+          "when": "view == sharpbench.solutionExplorer && viewItem =~ /^(Solution|SolutionFolder|Project)$/",
           "group": "2_build@1"
         },
         {
           "command": "sharpbench.rebuildSolution",
-          "when": "view == sharpbench.solutionExplorer && viewItem =~ /^(Solution|Project)$/",
+          "when": "view == sharpbench.solutionExplorer && viewItem =~ /^(Solution|SolutionFolder|Project)$/",
           "group": "2_build@2"
         },
         {
           "command": "sharpbench.cleanSolution",
-          "when": "view == sharpbench.solutionExplorer && viewItem =~ /^(Solution|Project)$/",
+          "when": "view == sharpbench.solutionExplorer && viewItem =~ /^(Solution|SolutionFolder|Project)$/",
           "group": "2_build@3"
         },
         {
           "command": "sharpbench.restoreSolution",
-          "when": "view == sharpbench.solutionExplorer && viewItem =~ /^(Solution|Project)$/",
+          "when": "view == sharpbench.solutionExplorer && viewItem =~ /^(Solution|SolutionFolder|Project)$/",
           "group": "2_build@4"
         },
         {
@@ -711,7 +733,7 @@
         },
         {
           "command": "sharpbench.buildSolution",
-          "when": "view == sharpbench.solutionExplorer && viewItem =~ /^(Solution|Project)$/",
+          "when": "view == sharpbench.solutionExplorer && viewItem =~ /^(Solution|SolutionFolder|Project)$/",
           "group": "inline@3"
         },
         {
@@ -776,13 +798,33 @@
         },
         {
           "command": "sharpbench.addNewProject",
-          "when": "view == sharpbench.solutionExplorer && viewItem == Solution",
+          "when": "view == sharpbench.solutionExplorer && viewItem =~ /^(Solution|SolutionFolder)$/",
           "group": "3_add@1"
         },
         {
           "command": "sharpbench.addExistingProject",
-          "when": "view == sharpbench.solutionExplorer && viewItem == Solution",
+          "when": "view == sharpbench.solutionExplorer && viewItem =~ /^(Solution|SolutionFolder)$/",
           "group": "3_add@2"
+        },
+        {
+          "command": "sharpbench.newSolutionFolder",
+          "when": "view == sharpbench.solutionExplorer && viewItem =~ /^(Solution|SolutionFolder)$/ && sharpbench.editableSolution",
+          "group": "3_add@4"
+        },
+        {
+          "command": "sharpbench.renameSolutionFolder",
+          "when": "view == sharpbench.solutionExplorer && viewItem == SolutionFolder && sharpbench.editableSolution",
+          "group": "3_folder@1"
+        },
+        {
+          "command": "sharpbench.removeSolutionFolder",
+          "when": "view == sharpbench.solutionExplorer && viewItem == SolutionFolder && sharpbench.editableSolution",
+          "group": "3_folder@2"
+        },
+        {
+          "command": "sharpbench.openSolution",
+          "when": "view == sharpbench.solutionExplorer && viewItem == Solution && sharpbench.hasMultipleSolutions",
+          "group": "navigation@22"
         },
         {
           "command": "sharpbench.saveSolutionFile",
@@ -796,7 +838,7 @@
         },
         {
           "command": "sharpbench.revealInExplorer",
-          "when": "view == sharpbench.solutionExplorer && viewItem =~ /^(Project|Folder|File)$/",
+          "when": "view == sharpbench.solutionExplorer && viewItem =~ /^(Solution|Project|Folder|File)$/",
           "group": "navigation@21"
         },
         {
@@ -820,6 +862,25 @@
           "command": "sharpbench.openSolution",
           "when": "sharpbench.activeFileOutsideSolution",
           "group": "navigation@0"
+        }
+      ],
+      "editor/title/context": [
+        {
+          "command": "sharpbench.openSolution",
+          "when": "resourceScheme == file && resourcePath in sharpbench.outsideFiles",
+          "group": "navigation@0"
+        },
+        {
+          "command": "sharpbench.openWorkspaceMode",
+          "when": "resourceScheme == file && resourcePath in sharpbench.outsideFiles",
+          "group": "navigation@1"
+        }
+      ],
+      "debug/toolBar": [
+        {
+          "command": "sharpbench.debug.hotReload",
+          "when": "debugType == coreclr && sharpbench.solutionOpened",
+          "group": "navigation@65"
         }
       ],
       "editor/title/run": [
@@ -922,6 +983,22 @@
           "when": "sharpbench.solutionOpened"
         },
         {
+          "command": "sharpbench.newSolutionFolder",
+          "when": "sharpbench.editableSolution"
+        },
+        {
+          "command": "sharpbench.renameSolutionFolder",
+          "when": "false"
+        },
+        {
+          "command": "sharpbench.removeSolutionFolder",
+          "when": "false"
+        },
+        {
+          "command": "sharpbench.deleteSelected",
+          "when": "false"
+        },
+        {
           "command": "sharpbench.buildFolder",
           "when": "false"
         },
@@ -979,6 +1056,19 @@
         }
       ]
     },
+    "keybindings": [
+      {
+        "command": "sharpbench.deleteSelected",
+        "key": "delete",
+        "mac": "cmd+backspace",
+        "when": "focusedView == sharpbench.solutionExplorer && !inputFocus"
+      },
+      {
+        "command": "sharpbench.renameSolutionFolder",
+        "key": "f2",
+        "when": "focusedView == sharpbench.solutionExplorer && !inputFocus && sharpbench.editableSolution"
+      }
+    ],
     "taskDefinitions": [
       {
         "type": "dotnet",
@@ -1036,17 +1126,9 @@
         "fileMatch": "launchSettings.json",
         "url": "https://json.schemastore.org/launchsettings.json"
       }
-    ],
-    "colors": [
-      {
-        "id": "sharpbench.solutionIcon",
-        "description": "%color.solution%",
-        "defaults": {
-          "dark": "charts.blue",
-          "light": "charts.blue",
-          "highContrast": "charts.blue"
-        }
-      }
     ]
-  }
+  },
+  "extensionPack": [
+    "muhammad-sammy.csharp"
+  ]
 }

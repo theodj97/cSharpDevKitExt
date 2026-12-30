@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { start, copyFixture, reinstall } from './harness.mjs';
+import { start, copyFixture, reinstall, editor } from './harness.mjs';
 
 const only = process.argv[2];
 const scenarios = [];
@@ -23,7 +23,7 @@ async function until(check, what, timeout = 90000) {
 }
 const ready = (app) => until(async () => (await app.page.locator('[role="treeitem"]', { hasText: 'projects · Debug' }).count()) > 0, 'the solution tree');
 const sharpLog = (app) => {
-  const dir = path.resolve('.vscodium-test/data/logs');
+  const dir = path.resolve('.editor-test', editor.data, 'logs');
   const file = fs.readdirSync(dir, { recursive: true }).filter((f) => f.endsWith('Sharp Bench.log')).sort().pop();
   return file ? fs.readFileSync(path.join(dir, file), 'utf8') : '';
 };
@@ -300,6 +300,81 @@ scenario('tests: a link runs its own test with unsaved lines and in a split clas
   },
 });
 
+// A right-click menu entry of the tree. The menu is drawn inside a shadow root, which locators pierce.
+const menu = async (app, row, entry) => {
+  await app.row(row).click({ button: 'right' });
+  await app.sleep(800);
+  await app.page.getByRole('menuitem', { name: entry }).first().click();
+  await app.sleep(800);
+};
+
+scenario('solution folders: create, rename with F2 and remove with Delete', async (app) => {
+  await app.focusSolution();
+  await app.expand('src');
+  await menu(app, 'Demo', /^New Solution Folder/);
+  await app.answer('tools');
+  await until(() => read(app, 'Demo.slnx').includes('Name="/tools/"'), 'the new folder in the file');
+  await treeHas(app, 'tools');
+  await app.row('tools').click();
+  await app.page.keyboard.press('F2');
+  await app.answer('utilities');
+  await until(() => read(app, 'Demo.slnx').includes('Name="/utilities/"') && !read(app, 'Demo.slnx').includes('/tools/'), 'the rename');
+  await treeHas(app, 'utilities');
+  await app.row('src').click();
+  await app.page.keyboard.press('Delete');
+  await app.page.getByRole('button', { name: 'Remove', exact: true }).click();
+  await until(() => !read(app, 'Demo.slnx').includes('src/App'), 'src out of the solution');
+  assert.ok(read(app, 'Demo.slnx').includes('App.XTests'), 'the other folder stays');
+  assert.ok(exists(app, 'src/App/App.csproj') && exists(app, 'src/Lib/Calculator.cs'), 'the files stay');
+});
+
+scenario('solution folders: Delete and F2 act on the row the keyboard is on', async (app) => {
+  await app.focusSolution();
+  await app.expand('tests');
+  await app.row('src').click(); // selects src, and folds it
+  for (let i = 0; i < 2; i++) await app.page.keyboard.press('ArrowDown'); // the focus moves, the selection stays
+  await app.page.keyboard.press('Delete');
+  await app.page.keyboard.press('Delete'); // a second press must not queue another question
+  await app.page.locator('.monaco-dialog-box', { hasText: 'App.MTests' }).waitFor({ timeout: 30000 });
+  await app.page.keyboard.press('Escape');
+  await app.sleep(3000);
+  assert.equal(await app.page.locator('.monaco-dialog-box').count(), 0, 'a second dialog was waiting');
+  await app.page.keyboard.press('ArrowUp'); // onto tests
+  await app.page.keyboard.press('F2');
+  await app.answer('checks');
+  await until(() => read(app, 'Demo.slnx').includes('Name="/checks/"'), 'tests renamed, not src');
+  assert.ok(read(app, 'Demo.slnx').includes('Name="/src/"'), 'the selected folder is untouched');
+});
+
+scenario('solution folders: build one folder, add a project into it', async (app) => {
+  await app.focusSolution();
+  await menu(app, 'src', /^Build$/);
+  await until(() => /build .*src\.slnf exited with 0/.test(sharpLog(app)), 'the folder build', 180000);
+  assert.ok(!exists(app, 'tests/App.XTests/bin/Debug/net10.0/App.XTests.dll'), 'a project outside the folder was built');
+  await menu(app, 'src', /^New Project/);
+  await app.answer('classlib', { match: 'classlib' });
+  await app.answer('Inside');
+  await app.answer(app.folder + '/src/');
+  await until(() => /<Folder Name="\/src\/">(?:(?!<\/Folder>)[\s\S])*Inside\.csproj/.test(read(app, 'Demo.slnx')), 'Inside under src');
+});
+
+scenario('icons: every row of the tree draws one', async (app) => {
+  await app.focusSolution();
+  for (const n of ['src', 'App', 'Dependencies', 'Frameworks', 'Projects']) await app.expand(n);
+  const broken = await app.view().locator('[role="treeitem"] .custom-view-tree-node-item-icon[style*="background-image"]').evaluateAll(async (els) => {
+    const out = [];
+    for (const e of els) {
+      const url = /url\("?([^")]+)"?\)/.exec(getComputedStyle(e).backgroundImage)?.[1];
+      const ok = url && await new Promise((r) => { const i = new Image(); i.onload = () => r(i.width > 0); i.onerror = () => r(false); i.src = url; });
+      if (!ok) out.push(url ?? 'none');
+    }
+    return [els.length, out];
+  });
+  await app.shot('icons-tree');
+  assert.ok(broken[0] >= 6, `only ${broken[0]} own icons`);
+  assert.deepEqual(broken[1], []);
+});
+
 scenario('build: a compile error reaches Problems, then clean build passes', async (app) => {
   const file = path.join(app.folder, 'src/Lib/Calculator.cs');
   const good = fs.readFileSync(file, 'utf8');
@@ -356,7 +431,7 @@ scenario('nuget: add from search, vulnerable marker, remove', async (app) => {
   await until(() => /Newtonsoft\.Json" Version="12\.0\.1"/.test(read(app, proj)), 'the package reference');
   await app.focusSolution();
   for (const n of ['src', 'Lib', 'Dependencies', 'Packages']) await app.expand(n);
-  await until(async () => (await app.view().locator('.codicon-warning').count()) > 0, 'the vulnerable marker', 120000);
+  await until(async () => (await app.view().locator('[style*="package-warning"]').count()) > 0, 'the vulnerable marker', 120000);
   await app.shot('nuget-vulnerable');
   await app.command('NuGet: Remove NuGet Package...');
   await app.answer('Lib', { match: 'src/Lib/Lib.csproj' });

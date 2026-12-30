@@ -5,7 +5,7 @@ import { parseSolution, Solution } from './solution';
 import { loadProject, invalidate, ProjectModel } from './project';
 import { trace } from './dotnet';
 
-const EXCLUDE = '{**/node_modules/**,**/bin/**,**/obj/**,**/.git/**,**/.vscodium-test/**}';
+const EXCLUDE = '{**/node_modules/**,**/bin/**,**/obj/**,**/.git/**,**/.editor-test/**}';
 
 export class Workspace {
   /** The open solution. In workspace mode `file` is '' and projects are every project found. */
@@ -100,6 +100,8 @@ export class Workspace {
     }
     const c = (k: string, v: unknown) => vscode.commands.executeCommand('setContext', `sharpbench.${k}`, v);
     await c('solutionOpened', !!this.solution);
+    await c('editableSolution', /\.slnx?$/i.test(this.solution?.file ?? ''));
+    await c('hasMultipleSolutions', this.solutionFiles.length > 1);
     await c('generatedSolution', this.solution?.file === '');
     await c('dotnetDetected', !!this.solution || this.solutionFiles.length > 0);
     await this.publishContexts();

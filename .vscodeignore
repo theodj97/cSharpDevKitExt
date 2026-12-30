@@ -2,6 +2,7 @@
 !dist/extension.js
 !media/icon.png
 !media/solution.svg
+!media/icons/**
 !syntaxes/*
 !l10n/*
 !package.json

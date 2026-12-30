@@ -51,6 +51,7 @@ export async function pickProject(ws: Workspace, arg: unknown, placeHolder: stri
 /** A solution or project to build: the clicked one, else the open solution. */
 export async function buildTarget(ws: Workspace, arg: unknown): Promise<string | undefined> {
   await ws.initialize();
+  // A solution folder is not a file; it is built through a solution filter (commands/build.ts).
   const from = arg instanceof Node ? (arg.kind === 'Solution' ? arg.value : arg.project) : fsPathOf(arg);
   if (from) {
     if (isSolutionFile(from) || /\.\w+proj$/i.test(from)) return from;

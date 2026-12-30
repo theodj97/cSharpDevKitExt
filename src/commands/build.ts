@@ -1,7 +1,9 @@
 import * as vscode from 'vscode';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import * as os from 'node:os';
 import { Workspace } from '../state';
+import { Node } from '../tree';
 import { dotnetPath, dotnetEnv, log, trace } from '../dotnet';
 import { buildTarget, fail, fsPathOf, t } from '../ui';
 
@@ -57,10 +59,10 @@ export function buildArgs(verb: Verb, target: string, configuration: string, imp
 }
 
 let started = 0;
-export async function build(ws: Workspace, verb: Verb, target: string, extra: string[] = [], implicit = false): Promise<boolean> {
+export async function build(ws: Workspace, verb: Verb, target: string, extra: string[] = [], implicit = false, from?: string): Promise<boolean> {
   await vscode.workspace.saveAll(false);
   const isDir = fs.statSync(target).isDirectory();
-  const cwd = isDir ? target : path.dirname(target);
+  const cwd = from ?? (isDir ? target : path.dirname(target));
   const title = `${verb} ${path.basename(target)}${started ? ` (${started})` : ''}`;
   started++;
   try {
@@ -80,6 +82,7 @@ export function registerBuildCommands(ws: Workspace) {
     sub.push(vscode.commands.registerCommand(`sharpbench.${id}`, async (...a) => { try { return await f(...a); } catch (e) { fail(t('Build'), e); return false; } }));
 
   const on = (verb: Verb) => async (arg?: unknown) => {
+    if (arg instanceof Node && arg.kind === 'SolutionFolder') return buildSolutionFolder(ws, verb, arg.value);
     const target = await buildTarget(ws, arg);
     return target ? build(ws, verb, target) : false;
   };
@@ -137,6 +140,24 @@ export function registerBuildCommands(ws: Workspace) {
       return new vscode.Task(task.definition, task.scope ?? vscode.TaskScope.Workspace, task.name, 'dotnet', resolved.execution, resolved.problemMatchers);
     },
   }));
+}
+
+/** Builds the projects of one solution folder through a temporary solution filter. */
+async function buildSolutionFolder(ws: Workspace, verb: Verb, folder: string): Promise<boolean> {
+  const solution = ws.solution;
+  if (!solution?.file) return false;
+  const inside = solution.projects.filter((p) => p.folder === folder || p.folder.startsWith(folder + '/'));
+  if (!inside.length) { void vscode.window.showWarningMessage(t('No project in the solution can be used for this.')); return false; }
+  // A filter lists projects relative to the solution it filters, which is not itself for an open .slnf.
+  const base = solution.file.endsWith('.slnf')
+    ? path.resolve(path.dirname(solution.file), JSON.parse(fs.readFileSync(solution.file, 'utf8').replace(/^\uFEFF/, '')).solution.path.replace(/\\/g, '/'))
+    : solution.file;
+  const filterDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sharpbench-folder-'));
+  try {
+    const filter = path.join(filterDir, `${path.posix.basename(folder)}.slnf`);
+    fs.writeFileSync(filter, JSON.stringify({ solution: { path: path.relative(filterDir, base), projects: inside.map((p) => path.relative(path.dirname(base), p.path)) } }));
+    return await build(ws, verb, filter, [], false, path.dirname(base));
+  } finally { fs.rmSync(filterDir, { recursive: true, force: true }); }
 }
 
 function taskFor(ws: Workspace, def: vscode.TaskDefinition & { task: string }, file: string): vscode.Task {

@@ -9,6 +9,8 @@ import { parseTemplates, validName, insertItem } from '../../src/text';
 import { parseLaunchSettings, splitArgs } from '../../src/launch';
 import { completionContext } from '../../src/msbuildContext';
 import { compareVersions, parseVulnerable, parsePackageSearch } from '../../src/nugetParse';
+import { addFolder, removeFolder, renameFolder } from '../../src/solutionFolders';
+import { candidates } from '../../src/candidates';
 
 const demo = path.resolve('fixtures/demo');
 const names = (s: { projects: { path: string; folder: string }[] }) => s.projects.map((p) => `${p.folder}:${path.relative(demo, p.path)}`).sort();
@@ -180,4 +182,86 @@ test('loose solution files are listed under their folder in .sln and .slnx', () 
   assert.deepEqual(x.files, [{ path: '/r/README.md', folder: 'Items' }]);
   const s = parseSln('/r/x.sln', 'Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Items", "Items", "{9}"\n\tProjectSection(SolutionItems) = preProject\n\t\tREADME.md = README.md\n\t\tdir\\a.txt = dir\\a.txt\n\tEndProjectSection\nEndProject\n');
   assert.deepEqual(s.files, [{ path: '/r/README.md', folder: 'Items' }, { path: '/r/dir/a.txt', folder: 'Items' }]);
+});
+
+const SLNX = '<Solution>\r\n  <Folder Name="/src/">\r\n    <Project Path="src/A/A.csproj" />\r\n  </Folder>\r\n  <Folder Name="/src/tools/">\r\n    <Project Path="t/T.csproj" />\r\n  </Folder>\r\n  <Folder Name="/srcx/" />\r\n  <Project Path="B/B.csproj" />\r\n</Solution>\r\n';
+const folderOf = (s: { projects: { path: string; folder: string }[] }) => s.projects.map((p) => `${p.folder}:${path.basename(p.path)}`).sort();
+
+test('.slnx solution folders: create, rename and remove keep everything else', () => {
+  const added = addFolder('/r/x.slnx', SLNX, 'src', 'R&D', 'id');
+  assert.ok(added.includes('  <Folder Name="/src/R&amp;D/" />\r\n</Solution>'));
+  assert.ok(parseSlnx('/r/x.slnx', added).folders.includes('src/R&D'));
+  const renamed = renameFolder('/r/x.slnx', SLNX, 'src', 'code');
+  assert.deepEqual(folderOf(parseSlnx('/r/x.slnx', renamed)), [':B.csproj', 'code/tools:T.csproj', 'code:A.csproj']);
+  assert.ok(renamed.includes('<Folder Name="/srcx/" />'), 'a folder that only starts the same is not renamed');
+  const removed = removeFolder('/r/x.slnx', SLNX, 'src');
+  assert.equal(removed, '<Solution>\r\n  <Folder Name="/srcx/" />\r\n  <Project Path="B/B.csproj" />\r\n</Solution>\r\n');
+  assert.ok(addFolder('/r/x.slnx', '<Solution />', '', 'a', 'id').includes('<Folder Name="/a/" />'));
+});
+
+test('solution folders refuse a taken name and a folder that is gone', () => {
+  assert.throws(() => addFolder('/r/x.slnx', SLNX, '', 'SRC', 'id'), { reason: 'exists' });
+  assert.throws(() => renameFolder('/r/x.slnx', SLNX, 'srcx', 'src'), { reason: 'exists' });
+  assert.throws(() => removeFolder('/r/x.slnx', SLNX, 'nothing'), { reason: 'missing' });
+  assert.ok(renameFolder('/r/x.slnx', SLNX, 'src', 'SRC').includes('/SRC/tools/'), 'only changing the case is allowed');
+});
+
+test('.sln solution folders: create, rename and remove', () => {
+  const text = fs.readFileSync(path.join(demo, 'DemoClassic.sln'), 'utf8').replace(/\r?\n/g, '\r\n');
+  const file = path.join(demo, 'DemoClassic.sln');
+  const added = addFolder(file, text, 'src', 'tools', 'aaaaaaaa-0000-0000-0000-000000000001');
+  assert.ok(parseSln(file, added).folders.includes('src/tools'));
+  assert.ok(!/[^\r]\n/.test(added), 'line endings stay CRLF');
+  assert.deepEqual(folderOf(parseSln(file, renameFolder(file, added, 'src', 'code'))).filter((p) => p.startsWith('code')).length, 3);
+  const removed = removeFolder(file, added, 'src');
+  const after = parseSln(file, removed);
+  assert.deepEqual(after.folders, ['tests']);
+  assert.equal(after.projects.length, 3);
+  assert.ok(!/438CF6F6|845FC69D|1A5538AA|827E0CD3|AAAAAAAA/i.test(removed), 'no line about a removed entry stays');
+  const flat = 'Microsoft Visual Studio Solution File, Format Version 12.00\nGlobal\nEndGlobal\n';
+  const one = addFolder('/r/y.sln', flat, '', 'a', 'bbbbbbbb-0000-0000-0000-000000000001');
+  const two = addFolder('/r/y.sln', one, 'a', 'b', 'bbbbbbbb-0000-0000-0000-000000000002');
+  assert.deepEqual(parseSln('/r/y.sln', two).folders.sort(), ['a', 'a/b']);
+});
+
+test('the C# extension that fits the editor comes first', () => {
+  assert.equal(candidates('Visual Studio Code')[0], 'ms-dotnettools.csharp');
+  assert.equal(candidates('VSCodium')[0], 'muhammad-sammy.csharp');
+  assert.equal(candidates('Cursor')[0], 'muhammad-sammy.csharp');
+});
+
+test('removing a .slnx folder drops the build dependencies on the projects that leave with it', () => {
+  const text = `<Solution>
+  <Folder Name="/a/">
+    <Project Path="src/Lib/Lib.csproj" />
+  </Folder>
+  <Project Path="App/App.csproj">
+    <BuildDependency Project="src\\Lib\\Lib.csproj" />
+  </Project>
+</Solution>
+`;
+  const out = removeFolder('/r/x.slnx', text, 'a');
+  assert.ok(!out.includes('Lib.csproj'), out);
+  assert.ok(out.includes('<Project Path="App/App.csproj">\n  </Project>'), out);
+});
+
+test('.slnx folder edits leave comments alone and read either quote', () => {
+  const text = `<Solution>
+  <!-- <Folder Name="/a/"> </Folder> </Solution> -->
+  <Folder Name = '/a/'>
+    <!-- </Folder> -->
+    <Project Path="x.csproj" />
+  </Folder>
+</Solution>
+`;
+  const comment = '  <!-- <Folder Name="/a/"> </Folder> </Solution> -->\n';
+  assert.equal(removeFolder('/r/x.slnx', text, 'a'), `<Solution>\n${comment}</Solution>\n`);
+  const renamed = renameFolder('/r/x.slnx', text, 'a', 'b');
+  assert.ok(renamed.includes(comment) && renamed.includes('<Folder Name="/b/">\n    <!-- </Folder> -->'), renamed);
+  assert.ok(addFolder('/r/x.slnx', text, '', 'c', 'id').endsWith('  </Folder>\n  <Folder Name="/c/" />\n</Solution>\n'));
+});
+
+test('names that dotnet or Windows refuse are refused', () => {
+  for (const bad of ['aux', 'CON', 'nul.txt', 'com1', 'LPT9', 'clock$', 'a\u0085b', 'x'.repeat(201)]) assert.ok(validName(bad), bad);
+  for (const good of ['auxiliary', 'console', 'com', 'R&D', 'x'.repeat(200)]) assert.equal(validName(good), undefined, good);
 });

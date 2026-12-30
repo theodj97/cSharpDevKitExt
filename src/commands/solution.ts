@@ -1,18 +1,22 @@
 import * as vscode from 'vscode';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import { randomUUID } from 'node:crypto';
 import { Workspace } from '../state';
 import { SolutionTree, Node } from '../tree';
 import { dotnet } from '../dotnet';
 import { fail, fsPathOf, needSolution, pickProject, progress, t } from '../ui';
 import * as edits from '../edits';
 import { insertItem, parseTemplates, validName, Template } from '../text';
+import { addFolder, FolderError, removeFolder, renameFolder } from '../solutionFolders';
 
 export function registerSolutionCommands(ws: Workspace, tree: SolutionTree, view: vscode.TreeView<Node>) {
   const cmd = (id: string, f: (...a: any[]) => unknown) => ws.context.subscriptions.push(
     vscode.commands.registerCommand(`sharpbench.${id}`, async (...a) => { try { await f(...a); } catch (e) { fail(t('Sharp Bench'), e); } }));
   const checkName = (v: string) => { const e = validName(v); return e && t(e); };
   const root = () => vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
+  /** The solution folder a command was invoked on, or ''. */
+  const solutionFolderOf = (arg: unknown) => (arg instanceof Node && arg.kind === 'SolutionFolder' ? arg.value : '');
 
   async function openSolution(arg?: unknown) {
     let file = fsPathOf(arg);
@@ -93,7 +97,8 @@ export function registerSolutionCommands(ws: Workspace, tree: SolutionTree, view
     if (!pick) return;
     const name = await vscode.window.showInputBox({ prompt: t('Project name'), validateInput: checkName });
     if (!name) return;
-    let parent = fsPathOf(arg);
+    const folder = solutionFolderOf(arg);
+    let parent = folder ? undefined : fsPathOf(arg);
     if (!parent || !fs.existsSync(parent) || !fs.statSync(parent).isDirectory()) {
       const chosen = await vscode.window.showOpenDialog({
         canSelectFiles: false, canSelectFolders: true, canSelectMany: false, openLabel: t('Create here'),
@@ -109,7 +114,7 @@ export function registerSolutionCommands(ws: Workspace, tree: SolutionTree, view
     await progress(t('Creating {0}', name), async (token) => {
       await dotnet(['new', pick.template.shortName, '-n', name, '-o', dir], { cwd: parent, token });
       const projects = fs.readdirSync(dir).filter((f) => /\.\w+proj$/i.test(f));
-      if (sln && projects.length) await dotnet(['sln', sln, 'add', path.join(dir, projects[0])], { cwd: path.dirname(sln), token });
+      if (sln && projects.length) await dotnet(edits.addToSolution(sln, [path.join(dir, projects[0])], folder), { cwd: path.dirname(sln), token });
     });
     if (!root()) await vscode.commands.executeCommand('vscode.openFolder', vscode.Uri.file(dir));
     else await ws.reload();
@@ -156,7 +161,7 @@ export function registerSolutionCommands(ws: Workspace, tree: SolutionTree, view
       filters: { [t('Projects')]: ['csproj', 'fsproj', 'vbproj'] }, canSelectMany: true,
       defaultUri: vscode.Uri.file(path.dirname(sln)), openLabel: t('Add to solution'),
     });
-    if (chosen) await edit(t('Adding to the solution'), edits.addToSolution(sln, chosen.map((u) => u.fsPath)), path.dirname(sln));
+    if (chosen) await edit(t('Adding to the solution'), edits.addToSolution(sln, chosen.map((u) => u.fsPath), solutionFolderOf(arg)), path.dirname(sln));
   });
   cmd('addProjectToSolutionFromExplorer', async (uri: vscode.Uri) => {
     const sln = await solutionFile();
@@ -172,6 +177,104 @@ export function registerSolutionCommands(ws: Workspace, tree: SolutionTree, view
     if (await vscode.window.showWarningMessage(t('Remove {0} from the solution? Its files stay on disk.', path.basename(project)), { modal: true }, yes) !== yes) return;
     await edit(t('Removing from the solution'), edits.removeFromSolution(sln, project), path.dirname(sln));
   });
+
+  // ---- solution folders: `dotnet sln` has no command for them, so the solution text is edited.
+
+  async function editSolution(change: (file: string, text: string) => string) {
+    const file = await solutionFile();
+    if (!file) return;
+    const doc = await vscode.workspace.openTextDocument(file);
+    // The edit is checked and undone on disk, so it has to start from what is on disk.
+    if (doc.isDirty) return void vscode.window.showWarningMessage(t('Save the solution file first, then try again.'));
+    let next: string;
+    try {
+      next = change(file, doc.getText());
+    } catch (e) {
+      if (!(e instanceof FolderError)) throw e;
+      return void vscode.window.showWarningMessage(e.reason === 'exists' ? t('There is already a solution folder with that name.') : t('That solution folder is no longer in the solution.'));
+    }
+    const before = doc.getText();
+    const write = async (text: string) => {
+      const edit = new vscode.WorkspaceEdit();
+      edit.replace(doc.uri, new vscode.Range(doc.positionAt(0), doc.positionAt(doc.getText().length)), text);
+      await vscode.workspace.applyEdit(edit);
+      await doc.save();
+    };
+    const loads = () => dotnet(['sln', file, 'list'], { cwd: path.dirname(file) }).then(() => true, () => false);
+    const loaded = await loads();
+    await write(next);
+    // The last word is `dotnet`'s: a solution it could read before must still be readable.
+    if (loaded && !(await loads())) {
+      await write(before);
+      void vscode.window.showWarningMessage(t('That change would leave the solution unable to load, so it was undone.'));
+    }
+    await ws.reload();
+  }
+
+  const askFolderName = (value = '') => vscode.window.showInputBox({ prompt: t('Solution folder name'), value, validateInput: checkName });
+
+  cmd('newSolutionFolder', async (arg) => {
+    const parent = solutionFolderOf(arg);
+    if (!(await solutionFile())) return;
+    const name = await askFolderName();
+    if (name) await editSolution((file, text) => addFolder(file, text, parent, name.trim(), randomUUID()));
+  });
+
+  cmd('renameSolutionFolder', async (arg) => {
+    const folder = solutionFolderOf(arg instanceof Node ? arg : await focusedRow());
+    if (!folder || !(await solutionFile())) return;
+    const old = path.posix.basename(folder);
+    const name = (await askFolderName(old))?.trim();
+    if (name && name !== old) await editSolution((file, text) => renameFolder(file, text, folder, name));
+  });
+
+  cmd('removeSolutionFolder', async (arg) => {
+    const folder = solutionFolderOf(arg);
+    if (!folder || !(await solutionFile())) return;
+    const count = ws.solution!.projects.filter((p) => p.folder === folder || p.folder.startsWith(folder + '/')).length;
+    const yes = t('Remove');
+    const question = t('Remove the solution folder {0}? Projects inside it: {1}. They leave the solution; their files stay on disk.', folder, count);
+    if (await vscode.window.showWarningMessage(question, { modal: true }, yes) === yes) await editSolution((file, text) => removeFolder(file, text, folder));
+  });
+
+  /**
+   * The row the keyboard is on. Arrow keys move the focus without selecting, and the API only tells the
+   * selection, so toggle the focused row, see which one changed, and toggle it back.
+   */
+  async function focusedRow(): Promise<Node | undefined> {
+    const before = [...view.selection];
+    const changed = new Promise<void>((resolve) => {
+      const done = () => { clearTimeout(timer); listener.dispose(); resolve(); };
+      const listener = view.onDidChangeSelection(done);
+      const timer = setTimeout(done, 1000);
+    });
+    await vscode.commands.executeCommand('list.toggleSelection');
+    await changed;
+    const after = [...view.selection];
+    const row = after.find((n) => !before.includes(n)) ?? before.find((n) => !after.includes(n));
+    await vscode.commands.executeCommand('list.toggleSelection');
+    return row ?? before[0];
+  }
+
+  /** A key pressed again while its dialog is open would otherwise queue a second one, for another row. */
+  let asking = false;
+  const oneAtATime = async (action: () => Promise<unknown>) => {
+    if (asking) return;
+    asking = true;
+    try { await action(); } finally { asking = false; }
+  };
+
+  /** The Delete key in the view. */
+  cmd('deleteSelected', () => oneAtATime(async () => {
+    const node = await focusedRow();
+    const command = node && ({ Project: 'removeProject', SolutionFolder: 'removeSolutionFolder', PackageDependency: 'removeNuGetPackage', ProjectDependency: 'removeProjectReference' } as Record<string, string>)[node.kind];
+    if (!command) return;
+    if (node.kind === 'PackageDependency' || node.kind === 'ProjectDependency') {
+      const yes = t('Remove');
+      if (await vscode.window.showWarningMessage(t('Remove the reference to {0}?', String(node.label)), { modal: true }, yes) !== yes) return;
+    }
+    await vscode.commands.executeCommand(`sharpbench.${command}`, node);
+  }));
 
   cmd('addLinkedFile', async (arg) => {
     const project = await pickProject(ws, arg, t('Link the file into which project?'));

@@ -20,7 +20,10 @@ export function parseTemplates(output: string): Template[] {
 
 export function validName(v: string): string | undefined {
   if (!v.trim()) return m('Type a name');
-  if (/[<>:"/\\|?*\x00-\x1f]/.test(v)) return m('A name cannot contain < > : " / \\ | ? *');
+  if (/[<>:"/\\|?*\x00-\x1f\x7f-\x9f]/.test(v)) return m('A name cannot contain < > : " / \\ | ? *');
+  // Windows devices: `dotnet` refuses them as solution folders, and no file or folder can carry them there.
+  if (/^(con|prn|aux|nul|clock\$|com\d|lpt\d)(\..*)?$/i.test(v.trim())) return m('That name is reserved by the system');
+  if (v.length > 200) return m('That name is too long');
   if (/^[.\-]|[. ]$/.test(v)) return m('A name cannot start with "." or "-", or end with "." or a space');
   return undefined;
 }

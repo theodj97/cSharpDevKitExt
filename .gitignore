@@ -1,6 +1,6 @@
 node_modules/
 dist/
-.vscodium-test/
+.editor-test/
 .100x/
 fixtures/**/bin/
 fixtures/**/obj/

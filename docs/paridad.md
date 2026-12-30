@@ -1,6 +1,6 @@
-# Paridad con C# Dev Kit 11.12.10
+# Paridad con C# Dev Kit 11.19.108
 
-Comandos: 56 de 62. Ajustes: 17 de 26. El resto, abajo con su motivo.
+Comandos: 59 de 65. Ajustes: 17 de 28. El resto, abajo con su motivo.
 
 Este archivo lo genera `python3 scripts/parity.py`.
 
@@ -70,6 +70,9 @@ Este archivo lo genera `python3 scripts/parity.py`.
 | `csdevkit.forceGarbageCollection` | — | Actúa sobre el proceso servidor propio de C# Dev Kit, que aquí no existe. |
 | `csdevkit.cancelBuild` | `sharpbench.cancelBuild` |  |
 | `csdevkit.projectDetails.collapseAll` | `sharpbench.projectDetails.collapseAll` |  |
+| `csdevkit.newSolutionFolder` | `sharpbench.newSolutionFolder` |  |
+| `csdevkit.renameSolutionFolder` | `sharpbench.renameSolutionFolder` |  |
+| `csdevkit.removeSolutionFolder` | `sharpbench.removeSolutionFolder` |  |
 
 ## Ajustes
 
@@ -101,6 +104,8 @@ Este archivo lo genera `python3 scripts/parity.py`.
 | `csdevkit.otel.endpoint` | No | No hay telemetría que exportar: la extensión no recoge ninguna. |
 | `dotnet.copilot.enableDotnetSkills` | No | Es una función de GitHub Copilot. |
 | `dotnet.copilot.enableSkillSurvey` | No | Es una función de GitHub Copilot. |
+| `dotnet.projectsystem.generateResxDesignerFiles` | No | No se generan archivos `.Designer.cs`: lo hace el sistema de proyectos cerrado. |
+| `csdevkit.diagnosticLogLevel` | No | No hay archivos `.svclog`. El nivel de la salida de Sharp Bench se elige en el panel Salida. |
 
 ## Lo demás
 
@@ -108,5 +113,5 @@ Este archivo lo genera `python3 scripts/parity.py`.
 |---|---|
 | Habilidades de Copilot Chat y servidor MCP de NuGet | No: son para Copilot. |
 | IntelliTrace, Live Unit Testing, perfiladores | No: C# Dev Kit o Visual Studio con licencia; no hay equivalente abierto incluido. |
-| Mayús+F5 para detener la depuración | Ya lo trae VSCodium. |
+| Mayús+F5 para detener la depuración | Ya lo trae el editor. |
 | Vista de bienvenida del Explorador de pruebas | Sí, dentro de la vista Pruebas. |

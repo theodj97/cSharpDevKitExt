@@ -7,8 +7,7 @@ import { Tests } from '../tests/controller';
 import { dotnet, logLines, run } from '../dotnet';
 import { fail, pickProject, t } from '../ui';
 import { parseJsonc } from '../launch';
-
-const CSHARP = 'muhammad-sammy.csharp';
+import { candidates, csharpExtension, debuggerFile } from '../csharpExtension';
 
 export const secretsFile = (id: string) => (process.platform === 'win32'
   ? path.join(process.env.APPDATA ?? '', 'Microsoft', 'UserSecrets', id, 'secrets.json')
@@ -22,11 +21,11 @@ export async function healthChecks(ws: Workspace): Promise<Check[]> {
   const sdks = await run(['--list-sdks'], { quiet: true });
   const list = sdks.code === 0 ? sdks.stdout.trim().split('\n').filter(Boolean) : [];
   out.push({ ok: list.length > 0, title: t('.NET SDK'), detail: list.length ? list.map((l) => l.split(' ')[0]).join(', ') : t('Not found. Install it from https://dotnet.microsoft.com/download or set "dotnet.projectSdkPath".') });
-  const csharp = vscode.extensions.getExtension(CSHARP);
-  out.push({ ok: !!csharp, title: t('C# extension (language service and debugger)'), detail: csharp ? `${CSHARP} ${csharp.packageJSON.version}` : t('Not installed. Install "{0}" from the Extensions view.', CSHARP) });
+  const csharp = csharpExtension();
+  out.push({ ok: !!csharp, title: t('C# extension (language service and debugger)'), detail: csharp ? `${csharp.id} ${csharp.packageJSON.version}` : t('Not installed. Install "{0}" from the Extensions view.', candidates(vscode.env.appName)[0]) });
   if (csharp) {
-    const debuggerFile = path.join(csharp.extensionPath, '.debugger', 'netcoredbg', process.platform === 'win32' ? 'netcoredbg.exe' : 'netcoredbg');
-    out.push({ ok: fs.existsSync(debuggerFile), title: t('Debugger (netcoredbg)'), detail: fs.existsSync(debuggerFile) ? debuggerFile : t('Not downloaded yet. Open a C# file once, or reinstall the C# extension.') });
+    const engine = debuggerFile(csharp.extensionPath);
+    out.push({ ok: !!engine, title: t('Debugger'), detail: engine ?? t('Not downloaded yet. Open a C# file once, or reinstall the C# extension.') });
   }
   const runtimes = [...(await run(['--list-runtimes'], { quiet: true })).stdout.matchAll(/^(\S+) (\d+\.\d+\.\d+)/gm)];
   const projects = await ws.projects();
